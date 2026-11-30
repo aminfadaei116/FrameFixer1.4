@@ -1,0 +1,11 @@
+# lean_run: the versions the model was served and verified with (the fluxfill env, Python 3.10).
+# Flux2KleinInpaintPipeline comes from this diffusers git commit (0.39.0.dev0).
+torch==2.12.0  # CUDA 13.0 build
+diffusers @ git+https://github.com/huggingface/diffusers.git@ff3b86b4755b46a7b5656dfcf84d25bd25ad4740
+transformers==5.9.0   # imported by the pipeline module; the text encoder itself runs only in encode_prompt.py
+peft==0.20.0          # diffusers needs it to load the LoRA
+accelerate==1.13.0
+safetensors==0.8.0rc0
+huggingface_hub==1.15.0
+numpy==2.2.6
+Pillow==12.2.0
