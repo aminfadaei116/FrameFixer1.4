@@ -77,22 +77,22 @@ def offset_camera(
 
 
 def helical_orbit(
-    pivot_depth: float, degrees: float, turns: float, forward: float, frames: int
+    pivot_depth: float, degrees: float, turns: float, back: float, frames: int
 ) -> list[np.ndarray]:
-    """Camera-to-worlds of a helix around the source camera's line of sight.
+    """Camera-to-worlds of a helix around the source camera's line of sight, pulling back.
 
     The pivot sits `pivot_depth` metres straight ahead of the source camera. The camera
     circles the line of sight `turns` times, at the radius that puts it `degrees` off-axis
-    as seen from the pivot, while moving `forward` x pivot_depth toward it. It always looks
-    at the pivot, with no roll. The circle starts right of the source camera and runs
-    right -> down -> left -> up.
+    as seen from the pivot, while moving `back` x pivot_depth away from it (zooming out).
+    It always looks at the pivot, with no roll. The circle starts right of the source
+    camera and runs right -> down -> left -> up.
     """
     pivot = np.array([0.0, 0.0, pivot_depth])
     radius = pivot_depth * np.tan(np.radians(degrees))
     cameras = []
     for t in np.linspace(0.0, 1.0, frames):
         angle = 2.0 * np.pi * turns * t
-        eye = np.array([radius * np.cos(angle), radius * np.sin(angle), forward * pivot_depth * t])
+        eye = np.array([radius * np.cos(angle), radius * np.sin(angle), -back * pivot_depth * t])
         z = (pivot - eye) / np.linalg.norm(pivot - eye)  # looking at the pivot
         x = np.cross([0.0, 1.0, 0.0], z)                 # level: right axis stays horizontal
         x /= np.linalg.norm(x)
