@@ -135,6 +135,12 @@
   .move { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; font-size: 19px; }
   .move p { margin: 0; }
 
+  /* orbit videos */
+  .orbit { display: grid; grid-template-columns: 860px 1fr; gap: 28px; align-items: start; }
+  .orbit video { width: 860px; height: 484px; display: block; border-radius: 8px; background: #000; cursor: pointer; }
+  .orbit .side p { margin: 0 0 16px; font-size: 19px; }
+  .orbit .side .muted { color: var(--muted); font-size: 16px; }
+
   /* takeaways */
   ul.big { margin: 0; padding-left: 26px; font-size: 24px; }
   ul.big li { margin-bottom: 14px; }
@@ -329,13 +335,54 @@
 
 <!-- 9 -------------------------------------------------------------------- -->
 <section class="slide">
+  <h2>Orbit video: deer</h2>
+  <p class="sub"><code>orbit.sh</code>: 16 views on a helix around the pivot, each repaired by FLUX.2 on its own.</p>
+  <div class="orbit">
+    <video src="video/orbit_wild.mp4" poster="video/orbit_wild_poster.jpg" muted loop playsinline preload="auto"></video>
+    <div class="side">
+      <p class="muted">10° off-axis, one turn, pulling back 0.3 × <i>d</i>; played there and back.</p>
+      <p>The deer keep their shape.</p>
+      <p>The background is new in every frame, and the last frame gains a third deer.</p>
+      <p class="muted">Click the video to pause.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -------------------------------------------------------------------- -->
+<section class="slide">
+  <h2>Orbit video: selfie</h2>
+  <p class="sub">The same helix around the face (pivot 0.58 m).</p>
+  <div class="orbit">
+    <video src="video/orbit_selfi.mp4" poster="video/orbit_selfi_poster.jpg" muted loop playsinline preload="auto"></video>
+    <div class="side">
+      <p>The face holds, with small changes in identity.</p>
+      <p>A different backyard in every frame: garage door, patio table, wooden deck.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -------------------------------------------------------------------- -->
+<section class="slide">
+  <h2>Orbit video: group</h2>
+  <p class="sub">The same helix around the group (pivot 1.53 m).</p>
+  <div class="orbit">
+    <video src="video/orbit_group.mp4" poster="video/orbit_group_poster.jpg" muted loop playsinline preload="auto"></video>
+    <div class="side">
+      <p>The steadiest of the three: people, poses and bench hold.</p>
+      <p>Background details still change; tables and chairs appear near the end.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ------------------------------------------------------------------- -->
+<section class="slide">
   <h2>Takeaways and next steps</h2>
   <p class="sub">The loop runs end to end. The camera moves need a better anchor and a check.</p>
   <ul class="big">
     <li>The pivot is the image centre, not the subject. <span>Next: put it on the subject the VLM names (box or point → depth).</span></li>
     <li>Moves are smaller than the advice. <span>Next: give the VLM the subject distance in metres, so "half a metre" means half a metre.</span></li>
     <li>Nothing checks the result. <span>Next: judge the re-shot again and keep it only if it scores higher.</span></li>
-    <li>FLUX.2 regenerates the whole image. <span>Background blur and some identity are lost; zoom ≠ 1 is outside its training.</span></li>
+    <li>FLUX.2 regenerates every image on its own. <span>Blur and some identity are lost, orbit backgrounds change frame to frame; zoom ≠ 1 is outside its training.</span></li>
     <li>317 s per photo, 66 % of it startup. <span>Next: keep the VLM loaded as a server, so the startup is paid once.</span></li>
   </ul>
 </section>
@@ -360,6 +407,9 @@
       i = Math.max(0, Math.min(slides.length - 1, n));
       slides.forEach(function (el, k) { el.classList.toggle('active', k === i); });
       counter.textContent = (i + 1) + ' / ' + slides.length;
+      document.querySelectorAll('video').forEach(function (v) {
+        if (slides[i].contains(v)) { v.currentTime = 0; v.play().catch(function () {}); } else { v.pause(); }
+      });
       history.replaceState(null, '', '#' + (i + 1));
     }
     document.addEventListener('keydown', function (e) {
@@ -370,9 +420,12 @@
     });
     document.addEventListener('click', function (e) {
       if (e.target.closest('a')) return;
+      var v = e.target.closest('video');
+      if (v) { if (v.paused) v.play(); else v.pause(); return; }
       show(e.clientX > window.innerWidth / 2 ? i + 1 : i - 1);
     });
     window.addEventListener('resize', fit);
+    window.addEventListener('hashchange', function () { show((parseInt(location.hash.slice(1), 10) || 1) - 1); });
     fit(); show(i);
   })();
 

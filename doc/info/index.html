@@ -268,7 +268,7 @@
       <div class="num">1</div>
       <div class="name">Photo → 3D Gaussians</div>
       <span class="env">env: sharp</span>
-      <div class="desc"><code>predict_gaussians.py</code>: centre-crop to 960×540, run Apple's SHARP predictor, save a <code>.ply</code>. It runs first so the VLM judges the exact crop the cameras are defined in.</div>
+      <div class="desc"><code>utils/predict_gaussians.py</code>: centre-crop to 960×540, run Apple's SHARP predictor, save a <code>.ply</code>. It runs first so the VLM judges the exact crop the cameras are defined in.</div>
     </div>
     <div class="data"><code>gaussians/selfi.ply</code> + <code>gaussians/selfi.png</code> (the 960×540 photo)</div>
 
@@ -284,7 +284,7 @@
       <div class="num">3</div>
       <div class="name">Feedback → camera → render</div>
       <span class="env">env: sharp</span>
-      <div class="desc"><code>judge/camera.py</code>'s <code>feedback_to_camera()</code> turns <code>camera_move</code> into new extrinsics (where the camera stands and points) and intrinsics (focal length). <code>extract_features.py --feedback</code> renders the Gaussians through that camera, with gsplat.</div>
+      <div class="desc"><code>judge/camera.py</code>'s <code>feedback_to_camera()</code> turns <code>camera_move</code> into new extrinsics (where the camera stands and points) and intrinsics (focal length). <code>utils/extract_features.py --feedback</code> renders the Gaussians through that camera, with gsplat.</div>
     </div>
     <div class="data"><code>features/{color,alpha,mask,depth,density,ADD}/reshot.png</code> + <code>cameras.json</code></div>
 
@@ -379,7 +379,7 @@ CUDA_VISIBLE_DEVICES=4 bash pipeline.sh sample_image/group.jpg  <span class="c">
 <section id="stage1" class="c1">
   <h2 class="stage-h"><span class="num">1</span> Photo → 3D Gaussians</h2>
   <dl class="io">
-    <dt>Script</dt><dd><a href="../predict_gaussians.py"><code>predict_gaussians.py</code></a></dd>
+    <dt>Script</dt><dd><a href="../../utils/predict_gaussians.py"><code>utils/predict_gaussians.py</code></a></dd>
     <dt>Reads</dt><dd>the photo, e.g. <code>sample_image/wild.jpg</code></dd>
     <dt>Writes</dt><dd><code>gaussians/wild.ply</code>, <code>gaussians/wild.png</code></dd>
   </dl>
@@ -483,7 +483,7 @@ CUDA_VISIBLE_DEVICES=4 bash pipeline.sh sample_image/group.jpg  <span class="c">
 <section id="stage3" class="c2">
   <h2 class="stage-h"><span class="num">3</span> Feedback → camera → render</h2>
   <dl class="io">
-    <dt>Scripts</dt><dd><a href="../judge/camera.py"><code>judge/camera.py</code></a> (<code>feedback_to_camera()</code>), <a href="../extract_features.py"><code>extract_features.py</code></a>, <a href="../render/"><code>render/</code></a></dd>
+    <dt>Scripts</dt><dd><a href="../judge/camera.py"><code>judge/camera.py</code></a> (<code>feedback_to_camera()</code>), <a href="../../utils/extract_features.py"><code>utils/extract_features.py</code></a>, <a href="../render/"><code>render/</code></a></dd>
     <dt>Reads</dt><dd><code>gaussians/&lt;name&gt;.ply</code>, <code>judge/&lt;name&gt;.json</code> (via <code>--feedback</code>)</dd>
     <dt>Writes</dt><dd><code>features/&lt;map&gt;/{source,reshot}.png</code>, <code>features/cameras.json</code></dd>
   </dl>
@@ -593,7 +593,7 @@ Re-shot from …/judge/group.json: orbit_deg 0, elevation_deg 0, distance 1.05, 
     views) and the density range.
   </div>
   <p class="small muted">
-    <code>extract_features.py</code> still takes <code>--view NAME TX TY TZ YAW PITCH ROLL</code> (the source camera moved
+    <code>utils/extract_features.py</code> still takes <code>--view NAME TX TY TZ YAW PITCH ROLL</code> (the source camera moved
     and turned) and <code>--orbit</code> (used by <code>orbit.sh</code>); both keep the source lens.
   </p>
 </section>
@@ -684,8 +684,8 @@ Re-shot from …/judge/group.json: orbit_deg 0, elevation_deg 0, distance 1.05, 
 <section id="orbit" class="c4">
   <h2 class="stage-h"><span class="num">◎</span> Orbit video (<code>orbit.sh</code>)</h2>
   <dl class="io">
-    <dt>Script</dt><dd><a href="../orbit.sh"><code>orbit.sh</code></a>, ending in <a href="../orbit_video.py"><code>orbit_video.py</code></a></dd>
-    <dt>Runs</dt><dd>stage 1, <code>extract_features.py --orbit 10 1 0.3 16</code>, stage 4 on every frame, then the video</dd>
+    <dt>Script</dt><dd><a href="../orbit.sh"><code>orbit.sh</code></a>, ending in <a href="../../utils/orbit_video.py"><code>utils/orbit_video.py</code></a></dd>
+    <dt>Runs</dt><dd>stage 1, <code>utils/extract_features.py --orbit 10 1 0.3 16</code>, stage 4 on every frame, then the video</dd>
     <dt>Writes</dt><dd><code>experiment/&lt;date_time&gt;_orbit/orbit.mp4</code></dd>
   </dl>
   <p>

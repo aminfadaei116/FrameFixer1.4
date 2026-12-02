@@ -1,7 +1,8 @@
 """Stage 3: fill every novel-view render of a run with the fine-tuned FLUX.2 model.
 
 Reads what stages 1 and 2 wrote:
-    <reference>                      the 960x540 photo SHARP saw (predict_gaussians.py --resize)
+    <reference>                      the 960x540 photo SHARP saw (utils/predict_gaussians.py --resize)
+                                     or its outpainted, wider-lens version (--reference-k)
     <features>/cameras.json          K (the photo's lens), each view's camera-to-world (`source` is
                                      the photo itself) and intrinsics (a re-shot may zoom), and
                                      pivot_depth_m, the depth at the image centre (scene scale)
@@ -29,6 +30,9 @@ HERE = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("--features", type=Path, required=True, help="Stage 2 output folder.")
 parser.add_argument("--reference", type=Path, required=True, help="The 960x540 photo from stage 1.")
+parser.add_argument("--reference-k", type=Path, default=None,
+                    help="JSON with the reference's own K, when it is not the photo's lens "
+                         "(utils/outpaint_reference.py writes one). Default: the photo's K.")
 parser.add_argument("--lora-dir", type=Path, required=True, help="pytorch_lora_weights + cam_embed .safetensors")
 parser.add_argument("--output", type=Path, required=True, help="Folder for the filled images.")
 parser.add_argument("--prompt-embeds", type=Path, default=HERE / "prompt_embeds.safetensors")
@@ -36,10 +40,11 @@ args = parser.parse_args()
 
 cameras = json.loads((args.features / "cameras.json").read_text())
 K = cameras["K"]
+K_ref = json.loads(args.reference_k.read_text())["K"] if args.reference_k else K  # wider if outpainted
 intrinsics = cameras.get("intrinsics", {})  # older runs: every view kept the photo's lens K
 views = {name: np.array(c2w) for name, c2w in cameras["views"].items() if name != "source"}
 if not views:
-    sys.exit("cameras.json has no novel views: run extract_features.py with --feedback, --view or --orbit")
+    sys.exit("cameras.json has no novel views: run utils/extract_features.py with --feedback, --view or --orbit")
 
 # The model reads the camera offset in scene units, not metres. The unit is the phone tests'
 # rule: a 10 degree orbit about the pivot at depth d puts the camera 0.13 units away, so
@@ -59,7 +64,7 @@ for name, c2w in views.items():
         render=args.features / "color" / f"{name}.png",
         add=args.features / "ADD" / f"{name}.png",
         K=intrinsics.get(name, K), c2w=c2w,  # the novel view, through its own lens
-        K_ref=K, c2w_ref=np.eye(4),      # the photo: SHARP's Gaussians live in its camera frame
+        K_ref=K_ref, c2w_ref=np.eye(4),  # the photo: SHARP's Gaussians live in its camera frame
         scene_scale=scene_scale,
     )
     image.save(args.output / f"{name}.png")

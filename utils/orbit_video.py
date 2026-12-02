@@ -30,7 +30,7 @@ def main() -> None:
 
     renders = sorted((args.run / "features" / "color").glob("orbit_*.png"))
     if not renders:
-        raise SystemExit(f"{args.run} has no orbit frames: run extract_features.py with --orbit")
+        raise SystemExit(f"{args.run} has no orbit frames: run utils/extract_features.py with --orbit")
     references = sorted((args.run / "gaussians").glob("*.png"))
     if len(references) != 1:
         raise SystemExit(f"expected one reference photo in {args.run / 'gaussians'}, found {len(references)}")

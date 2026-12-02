@@ -8,7 +8,7 @@ metres, in the source camera's frame):
     c2w   extrinsics: 4x4 camera-to-world, where the camera stands and where it points
 
 camera_move is relative to the subject at the centre of the photo: the pivot, d metres straight
-ahead (extract_features.py measures d). Fields:
+ahead (utils/extract_features.py measures d). Fields:
 
   extrinsics, where the camera stands
     orbit_deg      walk around the subject, still looking at it. + = to the photographer's right

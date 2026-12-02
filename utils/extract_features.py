@@ -29,15 +29,18 @@ TURNS times while pulling back BACK x that depth away from it, looking at it (se
 import argparse
 import json
 import logging
+import sys
 from pathlib import Path
 
 import numpy as np
 import torch
 
-from judge.camera import feedback_to_camera
-from render import add, density, depth, render  # also puts ml-sharp/src on sys.path
-from sharp.utils.gaussians import load_ply
-from sharp.utils.io import save_image
+# judge/ and render/ live at the repo root, one level up from this script.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from judge.camera import feedback_to_camera  # noqa: E402
+from render import add, density, depth, render  # noqa: E402  (also puts ml-sharp/src on sys.path)
+from sharp.utils.gaussians import load_ply  # noqa: E402
+from sharp.utils.io import save_image  # noqa: E402
 
 LOGGER = logging.getLogger("extract_features")
 

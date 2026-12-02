@@ -11,7 +11,7 @@ Writes <output>/<image stem>.json for every image (and prints it). The JSON foll
     camera_move            the camera suggestions as one re-shot, in numbers the pipeline can render:
                            where the camera stands (orbit, elevation, distance), where it points
                            (shift, roll) and the lens (zoom). judge/camera.py turns it into new
-                           extrinsics and intrinsics (extract_features.py --feedback).
+                           extrinsics and intrinsics (utils/extract_features.py --feedback).
 Any .md / .txt files in judge/knowledge/ are added to the prompt as extra guidelines.
 """
 
