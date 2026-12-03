@@ -230,7 +230,7 @@
   <h2>Pipeline: what goes where</h2>
   <p class="sub">Grey: files in <code>experiment/&lt;run&gt;/</code>. Pink: the VLM's path. Dashed: optional (without 3b, the photo is the reference).</p>
   <div class="flowd">
-<svg viewBox="0 0 1136 440" role="img" aria-label="Data flow: photo to SHARP, which writes the .ply and the 960x540 photo. The photo goes to the VLM judge, which writes judge JSON with camera_move. Camera + render reads the .ply and camera_move and writes the render, ADD map and cameras.json. Optional outpainting reads the photo and K and writes a wider-lens reference. FLUX.2 reads the render, ADD, cameras and reference and writes edited/reshot.png.">
+<svg viewBox="0 0 1138 440" role="img" aria-label="Data flow: photo to SHARP, which writes the .ply and the 960x540 photo. The photo goes to the VLM judge, which writes judge JSON with camera_move. Camera + render reads the .ply and camera_move and writes the render, ADD map and cameras.json. Optional outpainting reads the photo and K and writes a wider-lens reference. FLUX.2 reads the render, ADD, cameras and reference and writes edited/reshot.png.">
   <defs>
     <marker id="fa" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
     <marker id="faj" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk j" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -266,7 +266,7 @@
   <rect class="file" x="250" y="71" width="170" height="48" rx="6"/>
   <text class="m" x="260" y="91">gaussians/&lt;name&gt;.ply</text><text class="s2" x="260" y="109">the 3D scene, in metres</text>
   <rect class="file" x="250" y="331" width="170" height="48" rx="6"/>
-  <text class="m" x="260" y="351">gaussians/&lt;name&gt;.png</text><text class="s2" x="260" y="369">the photo, 960×540</text>
+  <text class="m" x="260" y="351">gaussians/&lt;name&gt;.png</text><text class="s2" x="260" y="369">cropped photo, not a render</text>
 
   <!-- 3 camera + render -->
   <rect class="box" x="440" y="35" width="190" height="120" rx="10"/>
@@ -421,7 +421,7 @@
   </div>
   <div class="move">
     <p><code>distance 1.12</code> · <code>zoom 0.95</code> · <code>shift_y 0.04</code><br><span style="color:var(--muted)">subject at 0.58 m · focal 1201 → 1141 px</span></p>
-    <p style="color:var(--muted)">Hair back in frame. FLUX.2 also sharpened the background and changed the face slightly.</p>
+    <p style="color:var(--muted)">Hair back in frame, but the clip was made by our 16:9 crop: the original is portrait, with room above the hair. FLUX.2 also sharpened the background.</p>
   </div>
 </section>
 

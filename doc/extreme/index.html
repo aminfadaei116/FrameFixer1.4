@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extreme camera sweeps · FrameFixer</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --surface: #ffffff; --surface-2: #f3f1ed; --text: #1d1c1a; --muted: #6b675f;
+    --border: #e2ded6; --accent: #0f766e; --accent-soft: #e2f2ef; --hole: #c2410c; --code-bg: #f1eee8;
+    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514; --surface: #1e1e1c; --surface-2: #262624; --text: #ecebe7; --muted: #a29e95;
+      --border: #363532; --accent: #5eead4; --accent-soft: #163330; --hole: #fb923c; --code-bg: #262624;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); line-height: 1.55;
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1280px; margin: 0 auto; padding: 40px 24px 64px; }
+  a { color: var(--accent); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86em; }
+  :not(pre) > code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  .muted { color: var(--muted); }
+  .small { font-size: .88rem; }
+
+  header .crumb { font-size: .9rem; margin: 0 0 6px; color: var(--muted); }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 10px; letter-spacing: -.01em; }
+  .lede { color: var(--muted); font-size: 1.06rem; max-width: 78ch; margin: 0 0 14px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+  .facts li { font-size: .86rem; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 3px 11px; }
+  .facts b { font-weight: 600; }
+
+  /* controls */
+  .bar {
+    position: sticky; top: 0; z-index: 5; margin: 22px -24px 18px; padding: 12px 24px;
+    background: var(--bg); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center;
+  }
+  .group { display: flex; align-items: center; gap: 8px; }
+  .group > .lbl { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+  .seg button {
+    font: inherit; font-size: .88rem; border: 0; background: none; color: var(--text); padding: 6px 11px; cursor: pointer;
+    border-right: 1px solid var(--border);
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button:hover { background: var(--surface-2); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+  .seg button:focus-visible, .play:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input[type=range] { width: 150px; accent-color: var(--accent); }
+  .steplbl { font-size: .9rem; min-width: 15ch; font-variant-numeric: tabular-nums; }
+  .play {
+    font: inherit; font-size: .88rem; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 8px; padding: 6px 12px; cursor: pointer; min-width: 74px;
+  }
+  select { font: inherit; font-size: .88rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 6px 8px; }
+  .keys { font-size: .8rem; color: var(--muted); margin-left: auto; }
+  kbd { font: .78rem ui-monospace, Menlo, monospace; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--surface); }
+
+  /* grid of photos */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+  .frame { display: block; width: 100%; padding: 0; border: 0; background: #000; cursor: zoom-in; }
+  .shot { display: block; position: relative; aspect-ratio: 16 / 9; background-color: #000; background-repeat: no-repeat; }
+  /* the editor's inputs side by side (reference, render), its output below */
+  .inputs { display: flex; gap: 2px; background: var(--surface); border-bottom: 2px solid var(--surface); }
+  .inputs .shot { flex: 1 1 0; min-width: 0; }
+  .tag {
+    position: absolute; left: 8px; top: 7px; font-size: .72rem; color: #fff; background: rgba(0,0,0,.55);
+    padding: 1px 7px; border-radius: 4px; letter-spacing: .02em;
+  }
+  .inputs .tag { left: 6px; top: 5px; font-size: .68rem; padding: 0 6px; }
+  body[data-view="edited"] .inputs, body[data-view="render"] .shot.ref, body[data-view="render"] .shot.edited { display: none; }
+  body[data-view="render"] .inputs { border-bottom: 0; }
+  body[data-view="render"] .inputs .tag { left: 8px; top: 7px; font-size: .72rem; padding: 1px 7px; }
+  .meta { padding: 10px 13px 12px; display: grid; gap: 3px; }
+  .meta h3 { margin: 0; font-size: .95rem; font-weight: 600; }
+  .meta h3 code { background: none; padding: 0; font-size: .92rem; }
+  .flaw { margin: 0; font-size: .84rem; color: var(--muted); }
+  .stats { display: flex; gap: 14px; align-items: center; font-size: .82rem; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .stats b { color: var(--text); font-weight: 600; }
+  .meter { display: inline-block; width: 70px; height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; vertical-align: middle; margin-left: 5px; }
+  .meter i { display: block; height: 100%; background: var(--hole); }
+
+  /* one photo, every sweep */
+  dialog {
+    width: min(1180px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--border);
+    border-radius: 14px; background: var(--bg); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    overflow: auto;
+  }
+  dialog::backdrop { background: rgba(0,0,0,.55); }
+  .dhead { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; padding: 12px 18px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .dhead h2 { margin: 0; font-size: 1.15rem; flex: 1; }
+  .dhead h2 code { background: none; padding: 0; }
+  .dhead button { font: inherit; font-size: .88rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 5px 11px; cursor: pointer; }
+  .dbody { padding: 18px; }
+  .intro { display: grid; grid-template-columns: minmax(240px, 380px) 1fr; gap: 20px; align-items: start; margin-bottom: 12px; }
+  .intro img { width: 100%; border-radius: 8px; display: block; }
+  .intro dl { display: grid; grid-template-columns: max-content 1fr; gap: 5px 14px; margin: 0; font-size: .9rem; }
+  .intro dt { color: var(--muted); }
+  .intro dd { margin: 0; }
+  .sweep { margin: 22px 0 0; }
+  .sweep h4 { margin: 0 0 6px; font-size: .95rem; }
+  .cols { display: grid; gap: 0 4px; font-size: .78rem; color: var(--muted); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .cols span b { color: var(--text); font-weight: 600; }
+  .rows { position: relative; }
+  .rows img { display: block; width: 100%; border-radius: 6px; background: #000; }
+  .rowtag { position: absolute; left: 6px; font-size: .7rem; color: #fff; background: rgba(0,0,0,.55); padding: 0 6px; border-radius: 4px; }
+  @media (max-width: 720px) { .intro { grid-template-columns: 1fr; } .keys { display: none; } }
+
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
+  footer p { margin: 0 0 8px; max-width: 100ch; }
+</style>
+</head>
+<body data-view="all">
+<main>
+
+<header>
+  <p class="crumb"><a href="../info/index.html">FrameFixer pipeline</a> › <a href="../info/index.html#extreme">Extreme camera sweeps</a> › all photos</p>
+  <h1>Extreme camera sweeps</h1>
+  <p class="lede" id="lede">
+    Each photo is lifted into 3D Gaussians, rendered through cameras that move one direction at a time from the
+    photo's own camera out to an extreme, and every render is repaired by the FLUX.2 editor. The editor was trained
+    on views up to about 25° apart, so the later steps are well outside what it has seen.
+  </p>
+  <ul class="facts" id="facts"></ul>
+</header>
+
+<div class="bar" role="toolbar" aria-label="View controls">
+  <div class="group"><span class="lbl">Direction</span><div class="seg" id="dirs"></div></div>
+  <div class="group">
+    <span class="lbl">Step</span>
+    <input type="range" id="step" min="0" max="5" step="1" value="5" aria-label="Step, 0 is the photo's camera">
+    <span class="steplbl" id="steplbl"></span>
+    <button class="play" id="play" type="button">▶ Play</button>
+  </div>
+  <div class="group"><span class="lbl">Show</span><div class="seg" id="views"></div></div>
+  <div class="group">
+    <span class="lbl">Order</span>
+    <select id="sort" aria-label="Order of the photos">
+      <option value="source">as listed</option>
+      <option value="holes">most holes first</option>
+    </select>
+  </div>
+  <span class="keys"><kbd>←</kbd><kbd>→</kbd> step · <kbd>1</kbd>–<kbd>6</kbd> direction · <kbd>space</kbd> play</span>
+</div>
+
+<section class="grid" id="grid" aria-live="polite"></section>
+
+<dialog id="detail" aria-labelledby="dtitle">
+  <div class="dhead">
+    <h2 id="dtitle"></h2>
+    <button type="button" id="dprev" aria-label="Previous photo">←</button>
+    <button type="button" id="dnext" aria-label="Next photo">→</button>
+    <button type="button" id="dclose">Close</button>
+  </div>
+  <div class="dbody" id="dbody"></div>
+</dialog>
+
+<footer>
+  <p>
+    <b>Holes</b> is the share of the render no splat covers (alpha &lt; 0.5, dilated by 4 px): what the editor has to
+    invent.
+  </p>
+</footer>
+
+</main>
+<script src="data.js"></script>
+<script>
+(function () {
+  const photos = window.EXTREME.photos;
+  const dirs = Object.keys(photos[0].frames);
+  const steps = Math.max(...photos.map(p => Math.max(...dirs.map(d => p.frames[d].length))));
+  const DIR_LABEL = { zoom_out: "Zoom out", zoom_in: "Zoom in", right: "Orbit right", left: "Orbit left", up: "Up", down: "Down" };
+  const VIEWS = [["all", "All"], ["edited", "Edited"], ["render", "Render"]];
+  const VIEW_TITLE = { all: "reference and render (the editor's inputs), edited below", edited: "the editor's output only", render: "the render only" };
+  const state = { dir: dirs.includes("right") ? "right" : dirs[0], step: steps, view: "all", sort: "source" };
+  let timer = null, bounce = 1;
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const signed = v => (v > 0 ? "+" : "−") + Math.abs(Math.round(v));
+  function label(f) {
+    if (!f) return "photo camera";
+    const parts = [];
+    if (Math.abs(f.distance - 1) >= 0.005) parts.push(`distance ${f.distance.toFixed(2)}×`);
+    if (Math.round(f.orbit)) parts.push(`orbit ${signed(f.orbit)}°`);
+    if (Math.round(f.elevation)) parts.push(`elevation ${signed(f.elevation)}°`);
+    return parts.join(", ") || "photo camera";
+  }
+  const pct = h => (100 * h).toFixed(h < 0.1 ? 1 : 0) + "%";
+  const frameOf = (p, dir, step) => (step ? p.frames[dir][step - 1] : null);
+
+  // Header facts, from the data itself.
+  const ref = photos[0].frames;
+  const ext = (d, key) => (ref[d] ? ref[d][ref[d].length - 1][key] : null);
+  const facts = [
+    `<b>${photos.length}</b> photos`,
+    `<b>${dirs.length}</b> directions × <b>${steps}</b> steps`,
+    `zoom out to <b>${(+ext("zoom_out", "distance")).toFixed(1)}×</b> the distance, in to <b>${(+ext("zoom_in", "distance")).toFixed(1)}×</b>`,
+    `orbit to <b>±${Math.round(ext("right", "orbit"))}°</b>`,
+    `elevation to <b>±${Math.round(ext("up", "elevation"))}°</b>`,
+    `<b>${photos.length * dirs.length * steps}</b> edited frames`,
+  ];
+  $("facts").innerHTML = facts.map(f => `<li>${f}</li>`).join("");
+
+  // Controls.
+  $("dirs").innerHTML = dirs.map((d, i) => `<button type="button" data-dir="${d}" title="${i + 1}">${DIR_LABEL[d] || d}</button>`).join("");
+  $("views").innerHTML = VIEWS.map(([v, l]) => `<button type="button" data-view="${v}" title="${VIEW_TITLE[v]}">${l}</button>`).join("");
+  $("step").max = steps;
+  $("dirs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) set({ dir: b.dataset.dir }); });
+  $("views").addEventListener("click", e => { const b = e.target.closest("button"); if (b) set({ view: b.dataset.view }); });
+  $("step").addEventListener("input", e => { stop(); set({ step: +e.target.value }); });
+  $("sort").addEventListener("change", e => set({ sort: e.target.value }));
+  $("play").addEventListener("click", () => (timer ? stop() : play()));
+
+  function play() {
+    if (state.step === steps) bounce = -1; else if (state.step === 0) bounce = 1;
+    timer = setInterval(() => {
+      let s = state.step + bounce;
+      if (s > steps || s < 0) { bounce = -bounce; s = state.step + bounce; }
+      set({ step: s });
+    }, 650);
+    $("play").textContent = "❚❚ Pause";
+  }
+  function stop() { clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; }
+
+  // Cards.
+  const cards = photos.map((p, index) => {
+    const el = document.createElement("article");
+    el.className = "card";
+    el.innerHTML = `
+      <button class="frame" type="button" aria-label="Open every sweep of ${p.name}">
+        <span class="inputs">
+          <span class="shot ref"><span class="tag">reference</span></span>
+          <span class="shot render"><span class="tag">render</span></span>
+        </span>
+        <span class="shot edited"><span class="tag">edited</span></span>
+      </button>
+      <div class="meta">
+        <h3><code>${p.name}</code></h3>
+        <p class="flaw">${esc(p.flaw)}</p>
+        <div class="stats"><span>holes <b class="holes"></b><span class="meter"><i></i></span></span></div>
+      </div>`;
+    el.querySelector(".frame").addEventListener("click", () => openDetail(index));
+    const card = { p, el, index, ref: el.querySelector(".shot.ref"), render: el.querySelector(".shot.render"),
+                   edited: el.querySelector(".shot.edited"), holes: el.querySelector(".holes"), meter: el.querySelector(".meter i"),
+                   renderTag: el.querySelector(".shot.render .tag"), editedTag: el.querySelector(".shot.edited .tag") };
+    // The reference is the editor's other input for every frame: the photo SHARP saw.
+    card.ref.style.backgroundImage = `url("img/${p.name}/photo.webp")`;
+    card.ref.style.backgroundSize = "100% 100%";
+    return card;
+  });
+
+  function paint(c) {
+    const { p } = c, n = p.frames[state.dir].length, f = frameOf(p, state.dir, state.step);
+    for (const [kind, el] of [["render", c.render], ["edited", c.edited]]) {
+      if (!f) {
+        el.style.backgroundImage = `url("img/${p.name}/photo.webp")`;
+        el.style.backgroundSize = "100% 100%";
+        el.style.backgroundPosition = "0 0";
+      } else {
+        el.style.backgroundImage = `url("img/${p.name}/${state.dir}.webp")`;
+        el.style.backgroundSize = `${n * 100}% 200%`;
+        el.style.backgroundPosition = `${n > 1 ? ((state.step - 1) / (n - 1)) * 100 : 0}% ${kind === "render" ? 0 : 100}%`;
+      }
+    }
+    c.renderTag.textContent = f ? "render" : "photo";
+    c.editedTag.textContent = f ? "edited" : "photo";
+    c.holes.textContent = f ? pct(f.holes) : "–";
+    c.meter.style.width = f ? `${100 * f.holes}%` : "0";
+  }
+
+  function order() {
+    const key = {
+      source: c => c.index,
+      holes: c => { const f = frameOf(c.p, state.dir, state.step); return f ? -f.holes : 0; },
+    }[state.sort];
+    const sorted = [...cards].sort((a, b) => key(a) - key(b) || a.index - b.index);
+    const grid = $("grid");
+    sorted.forEach(c => grid.appendChild(c.el));
+  }
+
+  function set(change) {
+    Object.assign(state, change);
+    document.body.dataset.view = state.view;
+    $("step").value = state.step;
+    $("steplbl").textContent = `${state.step} · ${label(frameOf(photos[0], state.dir, state.step))}`;
+    for (const b of $("dirs").children) b.setAttribute("aria-pressed", b.dataset.dir === state.dir);
+    for (const b of $("views").children) b.setAttribute("aria-pressed", b.dataset.view === state.view);
+    cards.forEach(paint);
+    if ("sort" in change || (!timer && state.sort !== "source")) order();  // no reshuffling mid-play
+    history.replaceState(null, "", `#${state.dir}/${state.step}/${state.view}`);
+  }
+
+  // One photo: the photo, its credits and every sweep as render + edited strips.
+  let current = 0;
+  function openDetail(index) {
+    current = index;
+    const p = photos[index];
+    $("dtitle").innerHTML = `<code>${p.name}</code>`;
+    const credit = p.author
+      ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.source)}</a> by ${esc(p.author)}, ${esc(p.license)}`
+      : "original sample";
+    const run = p.run;
+    let html = `
+      <div class="intro">
+        <figure style="margin:0">
+          <img src="img/${p.name}/photo.webp" alt="${p.name}: the photo as SHARP saw it, 960×540">
+          <figcaption class="small muted">reference: the photo SHARP saw (960×540), the editor's other input for every frame below</figcaption>
+        </figure>
+        <dl>
+          <dt>Flaw</dt><dd>${esc(p.flaw)}</dd>
+          <dt>Run</dt><dd><code>${run}</code></dd>
+          <dt>Video</dt><dd><a href="../../${run}/extreme.mp4">extreme.mp4</a> · <a href="../../${run}/extreme.jpg">extreme.jpg</a> <span class="muted small">(local run folder, not in git)</span></dd>
+          <dt>Photo</dt><dd>${credit}</dd>
+        </dl>
+      </div>`;
+    for (const d of dirs) {
+      const fr = p.frames[d];
+      html += `
+        <section class="sweep">
+          <h4>${DIR_LABEL[d] || d}</h4>
+          <div class="cols" style="grid-template-columns: repeat(${fr.length}, 1fr)">
+            ${fr.map((f, i) => `<span>${i + 1} · ${label(f)}<br>holes <b>${pct(f.holes)}</b></span>`).join("")}
+          </div>
+          <div class="rows">
+            <img src="img/${p.name}/${d}.webp" loading="lazy" alt="${p.name}, ${DIR_LABEL[d] || d}: renders on top, edited below, steps 1 to ${fr.length}">
+            <span class="rowtag" style="top:6px">render</span><span class="rowtag" style="top:calc(50% + 6px)">edited</span>
+          </div>
+        </section>`;
+    }
+    $("dbody").innerHTML = html;
+    $("detail").scrollTop = 0;
+    if (!$("detail").open) $("detail").showModal();
+  }
+  $("dclose").addEventListener("click", () => $("detail").close());
+  $("dprev").addEventListener("click", () => openDetail((current + photos.length - 1) % photos.length));
+  $("dnext").addEventListener("click", () => openDetail((current + 1) % photos.length));
+  $("detail").addEventListener("click", e => { if (e.target === $("detail")) $("detail").close(); });
+
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, select, textarea")) return;
+    if ($("detail").open) {
+      if (e.key === "ArrowLeft") $("dprev").click();
+      if (e.key === "ArrowRight") $("dnext").click();
+      return;
+    }
+    if (e.key === "ArrowRight") { stop(); set({ step: Math.min(steps, state.step + 1) }); }
+    else if (e.key === "ArrowLeft") { stop(); set({ step: Math.max(0, state.step - 1) }); }
+    else if (e.key === " ") { e.preventDefault(); timer ? stop() : play(); }
+    else if (/^[1-9]$/.test(e.key) && dirs[+e.key - 1]) set({ dir: dirs[+e.key - 1] });
+  });
+
+  // Start from the link's state (#direction/step/view), if it has one.
+  const [hd, hs, hv] = decodeURIComponent(location.hash.slice(1)).split("/");
+  const start = {};
+  if (dirs.includes(hd)) start.dir = hd;
+  if (hs !== undefined && hs !== "" && +hs >= 0 && +hs <= steps) start.step = +hs;
+  if (VIEWS.some(([v]) => v === hv)) start.view = hv;
+  else if (hv === "both") start.view = "all";  // links from before the reference was added
+  cards.forEach(c => $("grid").appendChild(c.el));
+  set(start);
+})();
+</script>
+</body>
+</html>
