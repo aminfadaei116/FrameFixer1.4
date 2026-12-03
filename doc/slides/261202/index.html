@@ -78,6 +78,29 @@
   .art .box { height: 125px; border-radius: 8px; border: 1px dashed var(--border); display: grid; place-items: center; text-align: center; margin-bottom: 6px; color: var(--muted); font-size: 15px; }
   .k { color: var(--sj); }
 
+  /* data-flow diagram */
+  .flowd svg { display: block; width: 100%; height: auto; }
+  .flowd .box { fill: var(--surface-2); stroke: var(--border); stroke-width: 1.5; }
+  .flowd .box.opt { stroke: var(--muted); stroke-dasharray: 6 4; }
+  .flowd .file { fill: var(--code-bg); }
+  .flowd .file.j { stroke: var(--sj); stroke-width: 1.5; }
+  .flowd .file.out { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+  .flowd .h { fill: var(--text); font: 600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .flowd .s { fill: var(--muted); font: 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .flowd .s2 { fill: var(--muted); font: 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .flowd .m { fill: var(--text); font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .flowd .mb { fill: var(--text); font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .flowd .e { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  .flowd .e.j { stroke: var(--sj); }
+  .flowd .e.opt { stroke-dasharray: 5 4; }
+  .flowd .bd { fill: var(--text); }
+  .flowd .bd.j { fill: var(--sj); }
+  .flowd .bn { fill: var(--surface); font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-anchor: middle; }
+  .flowd .mk { fill: var(--muted); }
+  .flowd .mk.j { fill: var(--sj); }
+  .scripts { margin-top: auto; color: var(--muted); font-size: 15px; line-height: 1.6; }
+  .scripts code { font-size: 13px; }
+
   /* feedback -> camera */
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
   .quote { border-left: 4px solid var(--sj); padding: 6px 0 6px 18px; margin: 0 0 22px; font-size: 21px; }
@@ -158,7 +181,7 @@
 <body>
 <div class="deck" id="deck">
 
-<!-- 1 -------------------------------------------------------------------- -->
+<!-- 1 ----------------------------------------------------------------------- -->
 <section class="slide title">
   <h1>Re-shooting a photo with a VLM photographer</h1>
   <p class="lede">A VLM critiques the shot, its advice becomes a new camera, and the scene is re-rendered and repaired.</p>
@@ -170,7 +193,7 @@
   <div class="foot"><span>FrameFixer 1.4</span><span>2 December 2026</span></div>
 </section>
 
-<!-- 2 -------------------------------------------------------------------- -->
+<!-- 2 ----------------------------------------------------------------------- -->
 <section class="slide">
   <h2>Pipeline</h2>
   <p class="sub">One photo in, one re-shot photo out. Four stages, one GPU.</p>
@@ -202,7 +225,106 @@
   <div class="foot"><span><code>bash pipeline.sh photo.jpg</code> → <code>experiment/&lt;run&gt;/edited/reshot.png</code></span></div>
 </section>
 
-<!-- 3 -------------------------------------------------------------------- -->
+<!-- 3 ----------------------------------------------------------------------- -->
+<section class="slide">
+  <h2>Pipeline: what goes where</h2>
+  <p class="sub">Grey: files in <code>experiment/&lt;run&gt;/</code>. Pink: the VLM's path. Dashed: optional (without 3b, the photo is the reference).</p>
+  <div class="flowd">
+<svg viewBox="0 0 1136 440" role="img" aria-label="Data flow: photo to SHARP, which writes the .ply and the 960x540 photo. The photo goes to the VLM judge, which writes judge JSON with camera_move. Camera + render reads the .ply and camera_move and writes the render, ADD map and cameras.json. Optional outpainting reads the photo and K and writes a wider-lens reference. FLUX.2 reads the render, ADD, cameras and reference and writes edited/reshot.png.">
+  <defs>
+    <marker id="fa" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="faj" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk j" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+
+  <!-- edges first, so boxes sit on top -->
+  <path class="e" d="M80,235 H100" marker-end="url(#fa)"/>
+  <path class="e" d="M230,205 H240 V95 H250" marker-end="url(#fa)"/>
+  <path class="e" d="M230,265 H240 V355 H250" marker-end="url(#fa)"/>
+  <path class="e" d="M420,95 H440" marker-end="url(#fa)"/>
+  <path class="e j" d="M420,355 H440" marker-end="url(#faj)"/>
+  <path class="e j" d="M535,295 V248" marker-end="url(#faj)"/>
+  <path class="e j" d="M535,200 V155" marker-end="url(#faj)"/>
+  <path class="e" d="M630,95 H650" marker-end="url(#fa)"/>
+  <path class="e opt" d="M755,180 V295" marker-end="url(#fa)"/>
+  <text class="s" x="762" y="242">K</text>
+  <path class="e opt" d="M335,379 V430 H755 V415" marker-end="url(#fa)"/>
+  <path class="e" d="M860,97 H870 V200 H880" marker-end="url(#fa)"/>
+  <path class="e opt" d="M860,355 H870 V270 H880" marker-end="url(#fa)"/>
+  <path class="e" d="M1008,305 V331" marker-end="url(#fa)"/>
+
+  <!-- input -->
+  <rect class="file" x="0" y="212" width="80" height="46" rx="6"/>
+  <text class="m" x="10" y="232">photo.jpg</text><text class="s2" x="10" y="249">any size</text>
+
+  <!-- 1 SHARP -->
+  <rect class="box" x="100" y="175" width="130" height="120" rx="10"/>
+  <circle class="bd" cx="116" cy="196" r="11"/><text class="bn" x="116" y="200">1</text><text class="h" x="133" y="201">SHARP</text>
+  <text class="s" x="112" y="228">crops to 960×540</text>
+  <text class="s" x="112" y="246">→ 3D Gaussians</text>
+
+  <!-- SHARP's files -->
+  <rect class="file" x="250" y="71" width="170" height="48" rx="6"/>
+  <text class="m" x="260" y="91">gaussians/&lt;name&gt;.ply</text><text class="s2" x="260" y="109">the 3D scene, in metres</text>
+  <rect class="file" x="250" y="331" width="170" height="48" rx="6"/>
+  <text class="m" x="260" y="351">gaussians/&lt;name&gt;.png</text><text class="s2" x="260" y="369">the photo, 960×540</text>
+
+  <!-- 3 camera + render -->
+  <rect class="box" x="440" y="35" width="190" height="120" rx="10"/>
+  <circle class="bd" cx="456" cy="56" r="11"/><text class="bn" x="456" y="60">3</text><text class="h" x="473" y="61">Camera + render</text>
+  <text class="s" x="452" y="86">source render → pivot d</text>
+  <text class="s" x="452" y="104">camera_move → K′, c2w′</text>
+  <text class="s2" x="452" y="121">(judge/camera.py)</text>
+  <text class="s" x="452" y="141">render the new view</text>
+
+  <!-- judge JSON -->
+  <rect class="file j" x="440" y="200" width="190" height="48" rx="6"/>
+  <text class="m" x="452" y="220">judge/&lt;name&gt;.json</text><text class="s2" x="452" y="238">feedback + camera_move</text>
+
+  <!-- 2 VLM judge -->
+  <rect class="box" x="440" y="295" width="190" height="120" rx="10"/>
+  <circle class="bd j" cx="456" cy="316" r="11"/><text class="bn" x="456" y="320">2</text><text class="h" x="473" y="321">VLM judge</text>
+  <text class="s" x="452" y="346">Qwen3.8-27B on vLLM</text>
+  <text class="s" x="452" y="364">critiques the photo as a</text>
+  <text class="s" x="452" y="382">photographer, then picks</text>
+  <text class="s" x="452" y="400">one camera move</text>
+
+  <!-- stage 3's files -->
+  <rect class="file" x="650" y="15" width="210" height="165" rx="6"/>
+  <text class="mb" x="662" y="36">features/</text>
+  <text class="m" x="662" y="58">color/reshot.png</text><text class="s2" x="662" y="74">the render, holes black</text>
+  <text class="m" x="662" y="96">ADD/reshot.png</text><text class="s2" x="662" y="112">R depth · G density · B alpha</text>
+  <text class="m" x="662" y="134">cameras.json</text><text class="s2" x="662" y="150">K, K′, c2w′, pivot d</text>
+  <text class="s2" x="662" y="170">+ alpha, mask, depth, density</text>
+
+  <!-- 3b outpaint, optional -->
+  <rect class="box opt" x="650" y="295" width="210" height="120" rx="10"/>
+  <circle class="bd" cx="666" cy="316" r="11"/><text class="bn" x="666" y="320">3b</text><text class="h" x="683" y="321">Outpaint</text>
+  <text class="s" x="662" y="346">optional · base FLUX.2</text>
+  <text class="s" x="662" y="364">widens the photo's view</text>
+  <text class="m" x="662" y="385">reference/&lt;name&gt;.png</text>
+  <text class="m" x="662" y="403">reference/&lt;name&gt;.json</text>
+
+  <!-- 4 FLUX.2 -->
+  <rect class="box" x="880" y="165" width="256" height="140" rx="10"/>
+  <circle class="bd" cx="896" cy="186" r="11"/><text class="bn" x="896" y="190">4</text><text class="h" x="913" y="191">FLUX.2 editor</text>
+  <text class="s" x="892" y="216">FLUX.2-klein + LoRA</text>
+  <text class="s" x="892" y="234">inputs: render, ADD's G, reference</text>
+  <text class="s" x="892" y="252">camera: Plücker rays from K′, c2w′</text>
+  <text class="s" x="892" y="270">pivot d → scene scale</text>
+  <text class="s" x="892" y="288">repairs holes and smeared splats</text>
+
+  <!-- result -->
+  <rect class="file out" x="880" y="331" width="256" height="48" rx="6"/>
+  <text class="m" x="892" y="351">edited/reshot.png</text><text class="s2" x="892" y="369">the re-shot photo</text>
+</svg>
+</div>
+  <div class="scripts">
+    <code>1</code> utils/predict_gaussians.py · <code>2</code> judge/judge.py · <code>3</code> utils/extract_features.py + judge/camera.py<br>
+    <code>3b</code> utils/outpaint_reference.py · <code>4</code> image_editor/generate.py · all run in order by <code>pipeline.sh</code>
+  </div>
+</section>
+
+<!-- 4 ----------------------------------------------------------------------- -->
 <section class="slide">
   <h2>VLM feedback → camera parameters</h2>
   <p class="sub">The VLM writes advice, then the same advice as one numeric camera move.</p>
@@ -230,7 +352,7 @@
   <div class="foot"><span><code>feedback_to_camera(feedback, K, W, H, d) → (K′, c2w′)</code> in <code>judge/camera.py</code></span></div>
 </section>
 
-<!-- 4 -------------------------------------------------------------------- -->
+<!-- 5 ----------------------------------------------------------------------- -->
 <section class="slide">
   <h2>The camera geometry</h2>
   <p class="sub">Every move is relative to the subject at the image centre, at depth <i>d</i> measured from the 3D scene.</p>
@@ -272,7 +394,7 @@
   <p class="formula">subject size in frame ∝ <b>zoom / distance</b> · f′ = f × zoom · ranges clamped to what FLUX.2 was trained on (±25°)</p>
 </section>
 
-<!-- 5 -------------------------------------------------------------------- -->
+<!-- 6 ----------------------------------------------------------------------- -->
 <section class="slide">
   <h2>Timing</h2>
   <p class="sub" id="timing-sub">One run of <code>selfi.jpg</code> on one H200. Most of the time is spent starting up, not working.</p>
@@ -288,7 +410,7 @@
   <p class="note">Shared machine: the render stage's k-d tree took 24 s under CPU load (2 s when idle).</p>
 </section>
 
-<!-- 6 -------------------------------------------------------------------- -->
+<!-- 7 ----------------------------------------------------------------------- -->
 <section class="slide">
   <h2>Result: selfie</h2>
   <p class="sub">Hair clipped by the top edge → step back, slightly wider lens, content nudged down.</p>
@@ -303,7 +425,7 @@
   </div>
 </section>
 
-<!-- 7 -------------------------------------------------------------------- -->
+<!-- 8 ----------------------------------------------------------------------- -->
 <section class="slide">
   <h2>Result: group</h2>
   <p class="sub">Legs cut at the knees, heads close to the top → step back, slightly wider lens, content nudged down.</p>
@@ -318,7 +440,7 @@
   </div>
 </section>
 
-<!-- 8 -------------------------------------------------------------------- -->
+<!-- 9 ----------------------------------------------------------------------- -->
 <section class="slide">
   <h2>Result: deer (failure case)</h2>
   <p class="sub">Camera too high → lower it and look up (<code>elevation_deg −5</code>). The deer rise and the adult's head is cut off.</p>
@@ -333,7 +455,7 @@
   </div>
 </section>
 
-<!-- 9 -------------------------------------------------------------------- -->
+<!-- 10 ---------------------------------------------------------------------- -->
 <section class="slide">
   <h2>Orbit video: deer</h2>
   <p class="sub"><code>orbit.sh</code>: 16 views on a helix around the pivot, each repaired by FLUX.2 on its own.</p>
@@ -348,7 +470,7 @@
   </div>
 </section>
 
-<!-- 10 -------------------------------------------------------------------- -->
+<!-- 11 ---------------------------------------------------------------------- -->
 <section class="slide">
   <h2>Orbit video: selfie</h2>
   <p class="sub">The same helix around the face (pivot 0.58 m).</p>
@@ -361,7 +483,7 @@
   </div>
 </section>
 
-<!-- 11 -------------------------------------------------------------------- -->
+<!-- 12 ---------------------------------------------------------------------- -->
 <section class="slide">
   <h2>Orbit video: group</h2>
   <p class="sub">The same helix around the group (pivot 1.53 m).</p>
@@ -374,7 +496,7 @@
   </div>
 </section>
 
-<!-- 12 ------------------------------------------------------------------- -->
+<!-- 13 ---------------------------------------------------------------------- -->
 <section class="slide">
   <h2>Takeaways and next steps</h2>
   <p class="sub">The loop runs end to end. The camera moves need a better anchor and a check.</p>

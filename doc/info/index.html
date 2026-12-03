@@ -40,8 +40,6 @@
       --s4: #4ade80;
       --sj: #f472b6;
       --code-bg: #262624;
-    --t-startup: #e76624;
-    --t-work: #338ced;
       --t-startup: #e76624;
       --t-work: #338ced;
       --shadow: none;
@@ -99,33 +97,7 @@
   }
   nav.toc a:hover { border-color: var(--accent); }
 
-  /* overview flow */
-  .flow { display: grid; grid-template-columns: 1fr; gap: 0; margin: 28px 0 8px; }
-  .data {
-    justify-self: center; text-align: center; font-size: .85rem; color: var(--muted);
-    padding: 6px 0; position: relative;
-  }
-  .data code { background: none; padding: 0; color: var(--text); }
-  .data::before, .data::after {
-    content: ""; display: block; width: 2px; height: 10px; background: var(--border); margin: 0 auto;
-  }
-  .data::after { height: 12px; }
-  .data.end::after { display: none; }
-  .stage {
-    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--c);
-    border-radius: 10px; padding: 14px 16px; box-shadow: var(--shadow);
-    display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; align-items: start;
-  }
-  .stage .num {
-    width: 30px; height: 30px; border-radius: 50%; background: var(--c); color: var(--surface);
-    display: grid; place-items: center; font-weight: 700; font-size: .95rem; grid-row: span 2;
-  }
-  .stage .name { font-weight: 650; }
-  .stage .desc { grid-column: 2 / 4; color: var(--muted); font-size: .93rem; }
-  .stage .env {
-    font-size: .75rem; border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px;
-    color: var(--muted); white-space: nowrap; font-family: ui-monospace, Menlo, monospace;
-  }
+  .c5 { --c: var(--muted); }
   .c1 { --c: var(--s1); } .c2 { --c: var(--s2); } .c3 { --c: var(--s3); } .c4 { --c: var(--s4); } .cj { --c: var(--sj); }
 
   /* stage headers */
@@ -196,11 +168,36 @@
   .diagram .jdot { fill: var(--sj); }
   .diagram .jarc { stroke: var(--sj); stroke-width: 2.5; fill: none; }
 
+  /* data-flow diagram: wider than the text column on large screens */
+  .diagram.wide { width: min(1162px, calc(100vw - 32px)); position: relative; left: 50%; transform: translateX(-50%); overflow-x: auto; }
+  .flowd svg { min-width: 760px; }
+  .flowd .box { fill: var(--surface-2); stroke: var(--border); stroke-width: 1.5; }
+  .flowd .box.opt { stroke: var(--muted); stroke-dasharray: 6 4; }
+  .flowd a:hover .box { stroke: var(--accent); }
+  .flowd .file { fill: var(--code-bg); }
+  .flowd .file.j { stroke: var(--sj); stroke-width: 1.5; }
+  .flowd .file.out { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+  .flowd .h { fill: var(--text); font: 600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .flowd .s { fill: var(--muted); font: 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .flowd .s2 { fill: var(--muted); font: 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .flowd .m { fill: var(--text); font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .flowd .mb { fill: var(--text); font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .flowd .e { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  .flowd .e.j { stroke: var(--sj); }
+  .flowd .e.opt { stroke-dasharray: 5 4; }
+  .flowd .bd.b1 { fill: var(--s1); } .flowd .bd.bj { fill: var(--sj); } .flowd .bd.b3 { fill: var(--s2); }
+  .flowd .bd.b3b { fill: var(--muted); } .flowd .bd.b4 { fill: var(--s3); }
+  .flowd .bn { fill: var(--surface); font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-anchor: middle; }
+  .flowd .mk { fill: var(--muted); }
+  .flowd .mk.j { fill: var(--sj); }
+
   .json .k { color: var(--sj); }
   .json .c { color: var(--muted); }
 
   .diagram .tj { fill: var(--sj); font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   .diagram .jdash { stroke: var(--sj); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+  .diagram .zline { stroke: var(--s1); stroke-width: 2.5; fill: none; }
+  .diagram .zdot { fill: var(--s1); }
   td.barcell, th.barcell { width: 32%; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
   .tbar2 { display: flex; gap: 2px; height: 10px; }
@@ -218,9 +215,6 @@
   @media (max-width: 560px) {
     h1 { font-size: 1.6rem; }
     h2 { font-size: 1.25rem; margin-top: 44px; }
-    .stage { grid-template-columns: auto 1fr; }
-    .stage .env { grid-column: 2; justify-self: start; }
-    .stage .desc { grid-column: 1 / 3; }
     .io { grid-template-columns: 1fr; }
     .io dt { margin-top: 6px; }
   }
@@ -233,9 +227,8 @@
   <h1>FrameFixer pipeline</h1>
   <p class="lede">
     One photo goes in; the same scene, re-shot the way a professional photographer would have framed it, comes out.
-    A VLM (Qwen3.8-27B) critiques the photo and proposes a better shot. That advice becomes a new camera, new
-    extrinsics and intrinsics, and the scene, lifted into 3D Gaussians by SHARP, is rendered through it. A
-    fine-tuned FLUX.2 model then repairs the render (holes, smeared edges) into a clean photo.
+    A VLM critiques the photo and proposes a better shot, that advice becomes a new camera, the scene (lifted into 3D
+    Gaussians) is rendered through it, and a fine-tuned FLUX.2 model repairs the render into a clean photo.
   </p>
   <nav class="toc" aria-label="Sections">
     <a href="#overview">Overview</a>
@@ -244,11 +237,13 @@
     <a href="#stage1">1 · Gaussians</a>
     <a href="#stage2">2 · VLM judge</a>
     <a href="#stage3">3 · Camera + render</a>
+    <a href="#stage3b">3b · Outpaint</a>
     <a href="#stage4">4 · Editor</a>
     <a href="#examples">Examples</a>
     <a href="#orbit">Orbit video</a>
+    <a href="#extreme">Extreme sweeps</a>
     <a href="#knobs">Knobs</a>
-    <a href="#conventions">Conventions</a>
+    <a href="#gotchas">Gotchas</a>
     <a href="#limits">Limits</a>
   </nav>
 </header>
@@ -257,58 +252,101 @@
 <section id="overview">
   <h2>Overview</h2>
   <p>
-    <a href="../pipeline.sh"><code>pipeline.sh</code></a> runs four stages in order. Each one reads files the
-    previous one wrote into a fresh run folder, <code>experiment/&lt;date_time&gt;/</code>.
+    <a href="../../pipeline.sh"><code>pipeline.sh</code></a> runs the stages in order. Each reads the files the earlier
+    ones wrote into a fresh run folder, <code>experiment/&lt;date_time&gt;/</code>. Click a stage to jump to it.
   </p>
+  <div class="diagram wide flowd">
+<svg viewBox="0 0 1136 440" role="img" aria-label="Data flow: the photo goes to SHARP, which writes the .ply and the 960x540 photo. The photo goes to the VLM judge, which writes the judge JSON with camera_move. Camera + render reads the .ply and camera_move and writes the render, the ADD map and cameras.json. Optional outpainting reads the photo and K and writes a wider-lens reference. FLUX.2 reads the render, ADD, cameras and reference and writes edited/reshot.png.">
+  <defs>
+    <marker id="fa" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="faj" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk j" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+  <path class="e" d="M80,235 H100" marker-end="url(#fa)"/>
+  <path class="e" d="M230,205 H240 V95 H250" marker-end="url(#fa)"/>
+  <path class="e" d="M230,265 H240 V355 H250" marker-end="url(#fa)"/>
+  <path class="e" d="M420,95 H440" marker-end="url(#fa)"/>
+  <path class="e j" d="M420,355 H440" marker-end="url(#faj)"/>
+  <path class="e j" d="M535,295 V248" marker-end="url(#faj)"/>
+  <path class="e j" d="M535,200 V155" marker-end="url(#faj)"/>
+  <path class="e" d="M630,95 H650" marker-end="url(#fa)"/>
+  <path class="e opt" d="M755,180 V295" marker-end="url(#fa)"/>
+  <text class="s" x="762" y="242">K</text>
+  <path class="e opt" d="M335,379 V430 H755 V415" marker-end="url(#fa)"/>
+  <path class="e" d="M860,97 H870 V200 H880" marker-end="url(#fa)"/>
+  <path class="e opt" d="M860,355 H870 V270 H880" marker-end="url(#fa)"/>
+  <path class="e" d="M1008,305 V331" marker-end="url(#fa)"/>
 
-  <div class="flow">
-    <div class="data" style="padding-top:0"><code>sample_image/selfi.jpg</code> · any photo</div>
+  <rect class="file" x="0" y="212" width="80" height="46" rx="6"/>
+  <text class="m" x="10" y="232">photo.jpg</text><text class="s2" x="10" y="249">any size</text>
 
-    <div class="stage c1">
-      <div class="num">1</div>
-      <div class="name">Photo → 3D Gaussians</div>
-      <span class="env">env: sharp</span>
-      <div class="desc"><code>utils/predict_gaussians.py</code>: centre-crop to 960×540, run Apple's SHARP predictor, save a <code>.ply</code>. It runs first so the VLM judges the exact crop the cameras are defined in.</div>
-    </div>
-    <div class="data"><code>gaussians/selfi.ply</code> + <code>gaussians/selfi.png</code> (the 960×540 photo)</div>
+  <a href="#stage1"><rect class="box" x="100" y="175" width="130" height="120" rx="10"/>
+  <circle class="bd b1" cx="116" cy="196" r="11"/><text class="bn" x="116" y="200">1</text><text class="h" x="133" y="201">SHARP</text>
+  <text class="s" x="112" y="228">crops to 960×540</text>
+  <text class="s" x="112" y="246">→ 3D Gaussians</text></a>
 
-    <div class="stage cj">
-      <div class="num">2</div>
-      <div class="name">Photo → feedback</div>
-      <span class="env">env: vlmm</span>
-      <div class="desc"><code>judge/judge.py</code>: Qwen3.8-27B (vLLM) describes the scene, critiques it as a photographer, and turns its camera advice into one numeric <code>camera_move</code>.</div>
-    </div>
-    <div class="data"><code>judge/selfi.json</code>: scene · photographer_feedback · camera_move</div>
+  <rect class="file" x="250" y="71" width="170" height="48" rx="6"/>
+  <text class="m" x="260" y="91">gaussians/&lt;name&gt;.ply</text><text class="s2" x="260" y="109">the 3D scene, in metres</text>
+  <rect class="file" x="250" y="331" width="170" height="48" rx="6"/>
+  <text class="m" x="260" y="351">gaussians/&lt;name&gt;.png</text><text class="s2" x="260" y="369">the photo, 960×540</text>
 
-    <div class="stage c2">
-      <div class="num">3</div>
-      <div class="name">Feedback → camera → render</div>
-      <span class="env">env: sharp</span>
-      <div class="desc"><code>judge/camera.py</code>'s <code>feedback_to_camera()</code> turns <code>camera_move</code> into new extrinsics (where the camera stands and points) and intrinsics (focal length). <code>utils/extract_features.py --feedback</code> renders the Gaussians through that camera, with gsplat.</div>
-    </div>
-    <div class="data"><code>features/{color,alpha,mask,depth,density,ADD}/reshot.png</code> + <code>cameras.json</code></div>
+  <a href="#stage3"><rect class="box" x="440" y="35" width="190" height="120" rx="10"/>
+  <circle class="bd b3" cx="456" cy="56" r="11"/><text class="bn" x="456" y="60">3</text><text class="h" x="473" y="61">Camera + render</text>
+  <text class="s" x="452" y="86">source render → pivot d</text>
+  <text class="s" x="452" y="104">camera_move → K′, c2w′</text>
+  <text class="s2" x="452" y="121">(judge/camera.py)</text>
+  <text class="s" x="452" y="141">render the new view</text></a>
 
-    <div class="stage c3">
-      <div class="num">4</div>
-      <div class="name">Render → photo</div>
-      <span class="env">env: fluxfill</span>
-      <div class="desc"><code>image_editor/generate.py</code>: FLUX.2-klein-base-4B + LoRA + camera embedding regenerates the view, conditioned on the render, the photo, density and the relative camera (pose and lens).</div>
-    </div>
-    <div class="data end"><code>edited/reshot.png</code>: the result</div>
+  <rect class="file j" x="440" y="200" width="190" height="48" rx="6"/>
+  <text class="m" x="452" y="220">judge/&lt;name&gt;.json</text><text class="s2" x="452" y="238">feedback + camera_move</text>
+
+  <a href="#stage2"><rect class="box" x="440" y="295" width="190" height="120" rx="10"/>
+  <circle class="bd bj" cx="456" cy="316" r="11"/><text class="bn" x="456" y="320">2</text><text class="h" x="473" y="321">VLM judge</text>
+  <text class="s" x="452" y="346">Qwen3.8-27B on vLLM</text>
+  <text class="s" x="452" y="364">critiques the photo as a</text>
+  <text class="s" x="452" y="382">photographer, then picks</text>
+  <text class="s" x="452" y="400">one camera move</text></a>
+
+  <rect class="file" x="650" y="15" width="210" height="165" rx="6"/>
+  <text class="mb" x="662" y="36">features/</text>
+  <text class="m" x="662" y="58">color/reshot.png</text><text class="s2" x="662" y="74">the render, holes black</text>
+  <text class="m" x="662" y="96">ADD/reshot.png</text><text class="s2" x="662" y="112">R depth · G density · B alpha</text>
+  <text class="m" x="662" y="134">cameras.json</text><text class="s2" x="662" y="150">K, K′, c2w′, pivot d</text>
+  <text class="s2" x="662" y="170">+ alpha, mask, depth, density</text>
+
+  <a href="#stage3b"><rect class="box opt" x="650" y="295" width="210" height="120" rx="10"/>
+  <circle class="bd b3b" cx="666" cy="316" r="11"/><text class="bn" x="666" y="320">3b</text><text class="h" x="683" y="321">Outpaint</text>
+  <text class="s" x="662" y="346">optional · base FLUX.2</text>
+  <text class="s" x="662" y="364">widens the photo's view</text>
+  <text class="m" x="662" y="385">reference/&lt;name&gt;.png</text>
+  <text class="m" x="662" y="403">reference/&lt;name&gt;.json</text></a>
+
+  <a href="#stage4"><rect class="box" x="880" y="165" width="256" height="140" rx="10"/>
+  <circle class="bd b4" cx="896" cy="186" r="11"/><text class="bn" x="896" y="190">4</text><text class="h" x="913" y="191">FLUX.2 editor</text>
+  <text class="s" x="892" y="216">FLUX.2-klein + LoRA</text>
+  <text class="s" x="892" y="234">inputs: render, ADD's G, reference</text>
+  <text class="s" x="892" y="252">camera: Plücker rays from K′, c2w′</text>
+  <text class="s" x="892" y="270">pivot d → scene scale</text>
+  <text class="s" x="892" y="288">repairs holes and smeared splats</text></a>
+
+  <rect class="file out" x="880" y="331" width="256" height="48" rx="6"/>
+  <text class="m" x="892" y="351">edited/reshot.png</text><text class="s2" x="892" y="369">the re-shot photo</text>
+</svg>
   </div>
-
-  <h3>What the whole thing does, in one picture</h3>
   <p class="small muted">
-    <code>selfi.jpg</code>, run <code>2026-12-02_19-24-24</code>. The VLM found the curls clipped at the top edge and
-    asked for a step back (distance 1.12), a slightly wider lens (zoom 0.95) and the content nudged down. Drag to compare.
+    Grey: files in the run folder, where <code>&lt;name&gt;</code> is the photo's file name. Pink: the VLM's path.
+    Dashed: optional; without 3b the editor's reference is the photo itself.
   </p>
   <div class="compare">
     <img src="img/reshot_selfi_result.jpg" alt="The re-shot: the same man, framed with room above his hair">
     <img class="top" src="img/reshot_selfi_source.jpg" alt="The original photo: a man's face with his curls cut off by the top edge">
     <div class="bar"></div><div class="knob">⇔</div>
-    <span class="tag l">original</span><span class="tag r">re-shot (stage 4)</span>
+    <span class="tag l">original</span><span class="tag r">re-shot</span>
     <input type="range" min="0" max="100" value="50" aria-label="Compare the original photo with the re-shot">
   </div>
+  <p class="small muted">
+    <code>selfi.jpg</code>: the VLM found the hair clipped by the top edge and asked for a step back, a slightly wider
+    lens and the content nudged down. Drag to compare.
+  </p>
 </section>
 
 <!-- ============================== RUNNING ============================== -->
@@ -317,28 +355,10 @@
   <pre>CUDA_VISIBLE_DEVICES=4 bash pipeline.sh                         <span class="c"># sample_image/wild.jpg</span>
 CUDA_VISIBLE_DEVICES=4 bash pipeline.sh sample_image/group.jpg  <span class="c"># any photo</span></pre>
   <p>
-    Stages 1 and 3 use the <code>sharp</code> conda env (see <code>ml-sharp/README.md</code>), stage 2 the
-    <code>vlmm</code> env (vLLM), stage 4 the <code>fluxfill</code> env (<code>image_editor/requirements.txt</code>).
-    The script calls each through <code>conda run</code>, so you don't need to activate any. It needs one CUDA GPU with
-    about 80 GB free for stage 2 (<code>judge.py --gpu-memory</code>, 55% of an H200 by default). It sets <code>PYTHONPATH=ml-sharp/src</code>
-    so the submodule's <code>sharp</code> package is imported rather than any copy installed in the env, and
-    <code>set -e</code> stops the run at the first failing stage.
-  </p>
-  <p>One run leaves this behind:</p>
-<pre class="tree">experiment/2026-12-02_19-24-24/
-├── gaussians/
-│   ├── selfi.ply           <span class="c"># ~1.2M Gaussians + focal length + image size   (stage 1)</span>
-│   └── selfi.png           <span class="c"># the 960×540 crop: what the VLM judges, the editor's reference</span>
-├── judge/selfi.json        <span class="c"># scene, photographer_feedback, camera_move      (stage 2)</span>
-├── features/               <span class="c">#                                              (stage 3)</span>
-│   ├── color/{source,reshot}.png    <span class="c"># the render, holes black</span>
-│   ├── alpha/  mask/  depth/  density/  ADD/
-│   └── cameras.json        <span class="c"># each view's camera-to-world and intrinsics, pivot, scales</span>
-├── edited/reshot.png       <span class="c"># the result                                    (stage 4)</span>
-└── timing.txt              <span class="c"># seconds per stage</span></pre>
-  <p class="small muted">
-    <code>source</code> is the photo's own camera: stage 3 renders it to measure the pivot and fit the depth scale.
-    Stage 4 skips it. The orbit video has its own script, <a href="#orbit"><code>orbit.sh</code></a>.
+    Each stage runs in its own conda env through <code>conda run</code>: <code>sharp</code> (stages 1 and 3),
+    <code>vlmm</code> (2) and <code>fluxfill</code> (3b and 4). One CUDA GPU with about 80 GB free is enough; the VLM
+    takes 55% of an H200 (<code>judge.py --gpu-memory</code>). The orbit video and the extreme sweeps have their own
+    scripts, <a href="#orbit"><code>orbit.sh</code></a> and <a href="#extreme"><code>extreme.sh</code></a>.
   </p>
 </section>
 
@@ -346,9 +366,8 @@ CUDA_VISIBLE_DEVICES=4 bash pipeline.sh sample_image/group.jpg  <span class="c">
 <section id="timing">
   <h2>Timing</h2>
   <p>
-    Every stage is timed. The summary prints when the run ends (also when a stage fails) and is saved to
-    <code>&lt;run&gt;/timing.txt</code>. The scripts add <code>[time]</code> lines to the log that split model loading
-    from the actual work.
+    Each run writes <code>&lt;run&gt;/timing.txt</code>, seconds per stage, also when a stage fails. The
+    <code>[time]</code> lines in the log split model loading from the actual work.
   </p>
   <p class="small muted">One run of <code>selfi.jpg</code> on one H200, <code>experiment/2026-12-02_20-03-51</code>. Bars: <span class="key su"></span>startup (conda, imports, model load) and <span class="key wk"></span>the actual work, as a share of the whole run.</p>
   <div class="table-wrap"><table>
@@ -360,139 +379,72 @@ CUDA_VISIBLE_DEVICES=4 bash pipeline.sh sample_image/group.jpg  <span class="c">
     <tr><td><b>Total</b></td><td class="num"><b>317</b></td><td class="barcell"></td><td class="small">208 s startup, 109 s work</td></tr>
   </table></div>
   <p>
-    The VLM is most of the run, and most of the VLM is vLLM starting up, not judging. Its startup profiles GPU memory
-    with a dummy image of the largest size the model accepts (16 MP). <code>judge.py</code> now tells vLLM the largest
-    image it will actually send (1600×1200), which cut startup from about 230 s to 125–135 s. The judging itself,
-    1,200–1,300 tokens of thinking plus the JSON, takes 45–55 s at 25–27 tokens/s.
+    Most of the run is the VLM starting up, not judging. <code>judge.py</code> tells vLLM the largest image it will send
+    (1600×1200), which cut its startup from about 230 s to 125–135 s; keeping a vLLM server running would pay it once,
+    not per photo. Stage 3b, not in this run, adds about a minute.
   </p>
-  <ul>
-    <li><b>Eager mode doesn't help.</b> <code>judge.py --eager</code> skips <code>torch.compile</code> and CUDA graphs,
-      but the memory profiling still runs, and generation is 2.4× slower (101 s), so the stage gets longer.</li>
-    <li><b>The first run on a machine is slower.</b> vLLM compiles the model once (about 2.5 min extra) and caches it
-      in <code>~/.cache/vllm</code>.</li>
-    <li><b>Faster still:</b> keep a vLLM server running and send it requests, so the startup is paid once, not per
-      photo. <code>--effort low</code> shortens the thinking.</li>
-  </ul>
 </section>
 
 <!-- ============================== STAGE 1 ============================== -->
 <section id="stage1" class="c1">
   <h2 class="stage-h"><span class="num">1</span> Photo → 3D Gaussians</h2>
   <dl class="io">
-    <dt>Script</dt><dd><a href="../../utils/predict_gaussians.py"><code>utils/predict_gaussians.py</code></a></dd>
-    <dt>Reads</dt><dd>the photo, e.g. <code>sample_image/wild.jpg</code></dd>
-    <dt>Writes</dt><dd><code>gaussians/wild.ply</code>, <code>gaussians/wild.png</code></dd>
+    <dt>Script</dt><dd><a href="../../utils/predict_gaussians.py"><code>utils/predict_gaussians.py</code></a> (Apple's SHARP)</dd>
   </dl>
-  <ol>
-    <li><b>Focal length.</b> <code>sharp.utils.io.load_rgb</code> reads it from EXIF, or assumes a 30 mm lens when there is none.</li>
-    <li><b>Crop and resize.</b> With <code>--resize 960 540</code> the photo is centre-cropped to 16:9 and resized
-      to 960×540 (Lanczos). The focal length is scaled by the same factor. The editor only works at this size and needs this
-      exact image as its reference, and the VLM judges it, so it's saved as <code>wild.png</code>.</li>
-    <li><b>Predict.</b> SHARP's predictor (checkpoint downloaded on first use) outputs one Gaussian per pixel-grid sample,
-      in metres, in the source camera's frame.</li>
-    <li><b>Save.</b> <code>save_ply</code> stores the Gaussians and also the focal length and image size, so stage 3
-      knows the source camera.</li>
-  </ol>
-  <div class="grid two">
-    <figure><img src="img/reference.jpg" alt="The 960x540 reference photo: two deer in a field"><figcaption><b>wild.png</b>: the 960×540 crop. This is what the VLM judges and what the editor uses as its reference.</figcaption></figure>
-    <figure><img src="img/source_render.jpg" alt="The Gaussians rendered from the source camera"><figcaption><b>color/source.png</b>: the Gaussians rendered back through the source camera. It nearly matches the photo, which is a quick check that stage 1 worked.</figcaption></figure>
-  </div>
+  <p>
+    Crops the photo to 16:9 around its centre and resizes it to 960×540, the only size the editor works at. The focal
+    length comes from EXIF (30 mm when there is none) and is scaled with the image. SHARP then predicts the Gaussians in
+    metres, in the photo's camera frame. The <code>.ply</code> also stores the focal length and image size, so stage 3
+    knows the photo's camera; the crop is saved as <code>&lt;name&gt;.png</code>, the exact image the VLM judges.
+  </p>
 </section>
 
 <!-- ============================== STAGE 2 ============================== -->
 <section id="stage2" class="cj">
   <h2 class="stage-h"><span class="num">2</span> Photo → feedback (VLM judge)</h2>
   <dl class="io">
-    <dt>Script</dt><dd><a href="../judge/judge.py"><code>judge/judge.py</code></a></dd>
-    <dt>Reads</dt><dd><code>gaussians/&lt;name&gt;.png</code>, the 960×540 crop</dd>
-    <dt>Writes</dt><dd><code>judge/&lt;name&gt;.json</code></dd>
-    <dt>Model</dt><dd>Qwen3.8-27B (bf16, one GPU, ~51 GB) through vLLM, thinking on (<code>--effort medium</code>)</dd>
+    <dt>Script</dt><dd><a href="../../judge/judge.py"><code>judge/judge.py</code></a></dd>
+    <dt>Model</dt><dd>Qwen3.8-27B (bf16, ~51 GB) through vLLM, thinking on (<code>--effort medium</code>)</dd>
   </dl>
   <p>
-    In one generation the VLM does three things: it describes the scene, critiques the photo as if it had been the
-    photographer, and turns its camera advice into numbers. A JSON schema constrains the answer after the model's
-    thinking, so the output always parses.
+    In one generation the VLM describes the scene, critiques the photo as if it had been the photographer, and turns
+    its camera advice into one numeric <code>camera_move</code>. A JSON schema constrains the answer after the thinking,
+    so it always parses. Abridged, for <code>group.jpg</code>:
   </p>
-
-  <h3>The output</h3>
-  <p class="small muted">Abridged, from <code>group.jpg</code> in run <code>2026-12-02_19-35-50</code>.</p>
 <pre class="json">{
-  <span class="k">"scene"</span>: {
-    "summary": "Four young women sit close together on an ornate park bench, all glancing toward a pink smartphone …",
-    "subjects": ["blonde woman in grey off-shoulder top and jeans", "woman in sunglasses holding a pink phone", …],
-    "setting": "an outdoor park, seated on a decorative metal-and-wood bench",
-    "lighting": "bright, soft, even daylight with some dappled sun in the background …",
-    "mood": "friendly, casual, candid and cheerful"
-  },
+  <span class="k">"scene"</span>: { "summary": "Four young women sit close together on an ornate park bench …", … },
   <span class="k">"photographer_feedback"</span>: {
     "overall_score": 7,
-    "strengths": ["Natural, candid expressions with everyone engaged on the phone", …],
-    "issues": ["The bottom of the frame cuts through the women's thighs/knees …", "Heads sit very close to the top edge …", …],
-    "suggestions": [
-      {"category": "framing", "priority": "high",
-       "change": "Step back about half a metre and zoom out slightly … so the knees and the top of the bench are not cut off",
-       "why": "Avoids an awkward mid-leg crop and gives the group a complete, balanced silhouette."},
-      {"category": "timing_subject", "priority": "medium", "change": "Ask the leftmost woman to turn her body … toward the group"},
-      …
-    ]
+    "issues": ["The bottom of the frame cuts through the women's thighs/knees …", …],
+    "suggestions": [{"category": "framing", "priority": "high",
+                     "change": "Step back about half a metre and zoom out slightly …", "why": "…"}, …]
   },
-  <span class="k">"camera_move"</span>: {
-    "orbit_deg": 0, "elevation_deg": 0, "distance": 1.05, "shift_x": 0, "shift_y": 0.04, "roll_deg": 0, "zoom": 0.95,
-    "explanation": "Steps back slightly and eases the framing down a touch to add headroom …"
-  }
+  <span class="k">"camera_move"</span>: { "orbit_deg": 0, "elevation_deg": 0, "distance": 1.05, "shift_x": 0, "shift_y": 0.04,
+                   "roll_deg": 0, "zoom": 0.95, "explanation": "Steps back slightly …" }
 }</pre>
-  <p>
-    <code>suggestions[].category</code> is one of <code>zoom</code>, <code>camera_angle</code>, <code>camera_position</code>,
-    <code>framing</code>, <code>lighting</code>, <code>focus_depth_of_field</code>, <code>exposure</code>,
-    <code>timing_subject</code>, <code>other</code>. <code>camera_move</code> is what stage 3 acts on; its fields are
-    described <a href="#stage3">there</a>. The prompt gives the VLM each field's range and meaning, and asks it to choose,
-    like a photographer, between walking and zooming.
-  </p>
-
   <div class="note">
-    <b>Only <code>camera_move</code> drives the pipeline.</b> <code>scene</code> and <code>photographer_feedback</code> are
-    written to the JSON for you to read; no later stage uses them. Lighting, timing and pose advice can't be rendered,
-    and the editor keeps its fixed prompt.
+    <b>Only <code>camera_move</code> drives the pipeline.</b> <code>scene</code> and <code>photographer_feedback</code>
+    are for you to read; lighting, timing and pose advice can't be rendered.
   </div>
-
-  <h3>Running it on its own</h3>
-<pre>CUDA_VISIBLE_DEVICES=4 conda run --no-capture-output -n vlmm \
-    python judge/judge.py sample_image/group.jpg sample_image/selfi.jpg --output experiment/judge</pre>
-  <ul>
-    <li><b>Batching.</b> Several images go through in one batch: three take about as long as one.</li>
-    <li><b><code>--effort</code></b> <code>low</code> | <code>medium</code> (default) | <code>xhigh</code> | <code>off</code>:
-      Qwen3.8's reasoning effort, or no thinking at all.</li>
-    <li><b><code>judge/knowledge/</code></b>: every <code>.md</code> or <code>.txt</code> file in it is appended to the
-      prompt as extra photography guidelines.</li>
-    <li><b>Failure.</b> If an answer can't be parsed, the raw text goes to <code>judge/&lt;name&gt;.raw.txt</code> and the
-      script exits with an error, which stops the pipeline.</li>
-  </ul>
-
-  <h3>Two vLLM workarounds in the script</h3>
-  <ul>
-    <li><b>No bounds in the schema.</b> xgrammar 0.2.0, vLLM's grammar backend, builds a broken grammar for numbers
-      with <code>minimum</code>/<code>maximum</code>: it rejects <code>0</code> and <code>1.0</code> and accepts
-      <code>0,25</code> (the <code>.</code> in the bound is left unescaped). A VLM that wanted "no shift" was forced into
-      invalid JSON. The camera fields are therefore plain numbers; the prompt states the ranges and stage 3 clamps.</li>
-    <li><b>DeepGEMM off.</b> The script sets <code>VLLM_USE_DEEP_GEMM=0</code>: the model is bf16, and vLLM's FP8 warmup
-      crashes in the <code>vlmm</code> env, where <code>deep_gemm</code> isn't installed.</li>
-  </ul>
+  <p>
+    On its own: <code>conda run -n vlmm python judge/judge.py a.jpg b.jpg --output experiment/judge</code>. Several
+    images go in one batch (three take about as long as one). Any <code>.md</code> or <code>.txt</code> in
+    <code>judge/knowledge/</code> is appended to the prompt as extra guidelines. An answer that doesn't parse is saved as
+    <code>&lt;name&gt;.raw.txt</code> and stops the run.
+  </p>
 </section>
 
 <!-- ============================== STAGE 3 ============================== -->
 <section id="stage3" class="c2">
   <h2 class="stage-h"><span class="num">3</span> Feedback → camera → render</h2>
   <dl class="io">
-    <dt>Scripts</dt><dd><a href="../judge/camera.py"><code>judge/camera.py</code></a> (<code>feedback_to_camera()</code>), <a href="../../utils/extract_features.py"><code>utils/extract_features.py</code></a>, <a href="../render/"><code>render/</code></a></dd>
-    <dt>Reads</dt><dd><code>gaussians/&lt;name&gt;.ply</code>, <code>judge/&lt;name&gt;.json</code> (via <code>--feedback</code>)</dd>
-    <dt>Writes</dt><dd><code>features/&lt;map&gt;/{source,reshot}.png</code>, <code>features/cameras.json</code></dd>
+    <dt>Scripts</dt><dd><a href="../../judge/camera.py"><code>judge/camera.py</code></a> (<code>feedback_to_camera()</code>), <a href="../../utils/extract_features.py"><code>utils/extract_features.py</code></a>, <a href="../../render/"><code>render/</code></a></dd>
   </dl>
-
-  <h3>From feedback to a camera</h3>
   <p>
-    <code>feedback_to_camera(feedback, K, W, H, pivot_depth)</code> returns <code>(K', c2w', move)</code>: the
-    intrinsics and the camera-to-world of the re-shot, and the move as applied. Every field is relative to the subject
-    at the image centre, the pivot at depth <i>d</i> (below). Values outside a field's range are clamped, with a warning.
+    <code>feedback_to_camera(feedback, K, W, H, d)</code> returns the re-shot's intrinsics <code>K′</code> and
+    camera-to-world <code>c2w′</code>. Every field is relative to the subject at the image centre, the pivot at depth
+    <i>d</i>: the median depth over the central fifth of the photo's own render. Values outside a field's range are
+    clamped, with a warning.
   </p>
   <div class="table-wrap"><table>
     <tr><th>Field</th><th>Range</th><th>Photographer's move</th><th>Camera parameter</th></tr>
@@ -504,10 +456,9 @@ CUDA_VISIBLE_DEVICES=4 bash pipeline.sh sample_image/group.jpg  <span class="c">
     <tr><td><code>zoom</code></td><td>0.75–1.5</td><td>Zoom in (&gt; 1, tighter) or out (&lt; 1, wider) from where you stand.</td><td><b>Intrinsic</b>: f′ = f × zoom on both axes. The principal point stays at the centre, the image stays 960×540.</td></tr>
   </table></div>
   <p>
-    The subject's size in the frame scales by <code>zoom / distance</code>. Walking and zooming reach the same size with
-    different perspective, so the VLM can, for example, step back and zoom in to flatten a wide-angle close-up.
+    The subject's size in the frame scales by <code>zoom / distance</code>: walking and zooming reach the same size with
+    a different perspective.
   </p>
-
   <div class="diagram">
     <svg viewBox="0 0 720 270" role="img" aria-label="Left: the lens, a narrower field of view at zoom 1.5. Right, top view: the camera moves on a circle around the pivot for orbit, and along the line of sight for distance">
       <defs>
@@ -543,58 +494,38 @@ CUDA_VISIBLE_DEVICES=4 bash pipeline.sh sample_image/group.jpg  <span class="c">
       <text class="tm" x="295" y="264">elevation: the same arc from the side · shift, roll: turn in place</text>
     </svg>
   </div>
-
-  <h3>The pivot</h3>
   <p>
-    Stage 3 first renders the <code>source</code> view and takes the subject's depth <i>d</i>: the median depth over the
-    central fifth of the frame (where the subject usually is), falling back to the whole frame if that is empty. The
-    re-shot moves around it and stage 4 sizes the scene by it. It is stored in <code>cameras.json</code> as
-    <code>pivot_depth_m</code>. The log shows the camera that came out:
+    The scene is then rendered through the photo's camera (<code>source</code>) and the new one (<code>reshot</code>),
+    each with its own lens: <b>color</b> (holes black), <b>alpha</b>, <b>mask</b> (alpha &lt; 0.5, dilated 4 px),
+    <b>depth</b> (plus a <code>.npy</code> in metres), <b>density</b> (opacity mass per m³ around each splat, log-scaled)
+    and <b>ADD</b>, which packs three of them for the editor:
   </p>
-<pre>Pivot depth 1.53 m (whole-frame median 1.52 m)
-Re-shot from …/judge/group.json: orbit_deg 0, elevation_deg 0, distance 1.05, shift_x 0, shift_y 0.04, roll_deg 0, zoom 0.95
-  extrinsics: camera at (0.000, 0.000, -0.076) m, 1.6 deg from the source direction
-  intrinsics: focal 799.6 -> 759.7 px (horizontal FOV 62.0 -> 64.6 deg)</pre>
-
-  <h3>What is rendered</h3>
-  <p>
-    <b>Density, once per cloud.</b> This isn't a count of Gaussians: SHARP's splats are spaced by depth, so a count
-    mostly measures depth. It is the opacity mass per m³ at each splat centre: the sum over its 32 nearest
-    neighbours (k-d tree) of each Gaussian's normalized kernel weighted by its opacity. It's mapped on log10 and
-    clipped to the cloud's 1st–99th percentiles. The cloud is then recoloured twice, turbo for viewing and pure green for
-    the ADD map, with every splat forced opaque.
-  </p>
-  <p>
-    <b>Then, for every camera,</b> each through its own intrinsics, three gsplat renders: the real cloud (colour, alpha and
-    depth in one RGB+D pass), the turbo cloud and the green cloud. From those come (shown for an orbit frame, where the
-    holes are larger):
-  </p>
-  <div class="grid">
-    <figure><img src="img/render.jpg" alt="Colour render with black holes at top and bottom"><figcaption><b>color</b>: the render itself, composited on black. Black areas are holes.</figcaption></figure>
-    <figure><img src="img/alpha.jpg" alt="Alpha map: white where covered, black in the holes"><figcaption><b>alpha</b>: accumulated coverage, 0–255.</figcaption></figure>
-    <figure><img src="img/mask.jpg" alt="Hole mask: white strips at top and bottom"><figcaption><b>mask</b>: alpha &lt; 0.5, inverted (white = hole), dilated 4 px to cover the smeared splats at hole edges.</figcaption></figure>
-    <figure><img src="img/depth.jpg" alt="Turbo depth map: deer dark blue (near), tree line red (far)"><figcaption><b>depth</b>: turbo over [0, depth_max] m, holes black. The <code>.npy</code> next to it is the raw depth in metres.</figcaption></figure>
-    <figure><img src="img/density.jpg" alt="Turbo density map: deer red (dense), background blue/green"><figcaption><b>density</b>: the turbo-coloured cloud. Red = dense, well-supported surface. Blue = sparse.</figcaption></figure>
-    <figure><img src="img/add.jpg" alt="ADD map: RGB packing of depth, density and alpha"><figcaption><b>ADD</b>: R depth, G density, B alpha packed into one image. This is the editor's guidance input.</figcaption></figure>
-  </div>
-  <figure style="max-width:520px"><img class="free" src="img/colorbar.jpg" alt="Density colorbar from 33 to 7.5e8 opacity per cubic metre, log scale"><figcaption><b>density/colorbar.png</b>: what each turbo colour means in opacity / m³, for this cloud.</figcaption></figure>
-
   <div class="table-wrap"><table>
     <tr><th>ADD channel</th><th>Holds</th><th>Encoding</th></tr>
     <tr><td><span class="sw" style="background:#e11d48"></span>R</td><td>depth</td><td><code>255 · (1 − min(z / depth_max, 1))</code>, 0 where alpha &lt; 0.5. Bright = near.</td></tr>
     <tr><td><span class="sw" style="background:#16a34a"></span>G</td><td>density</td><td>normalized log10 density, 0–255. <b>The only channel the editor reads.</b></td></tr>
     <tr><td><span class="sw" style="background:#2563eb"></span>B</td><td>alpha</td><td><code>255 · alpha</code>. Separates a hole (R = 0, B = 0) from a far surface (R = 0, B &gt; 0).</td></tr>
   </table></div>
-
-  <div class="note">
-    <b>What <code>cameras.json</code> holds.</b> <code>K</code> (the photo's lens), <code>intrinsics</code> (every view's
-    own lens: the re-shot's is zoomed), <code>views</code> (every camera-to-world), <code>pivot_depth_m</code>, and the two
-    scales that can't be recovered from the PNGs: <code>depth_max_m</code> (fitted on <code>source</code>, shared by all
-    views) and the density range.
-  </div>
   <p class="small muted">
-    <code>utils/extract_features.py</code> still takes <code>--view NAME TX TY TZ YAW PITCH ROLL</code> (the source camera moved
-    and turned) and <code>--orbit</code> (used by <code>orbit.sh</code>); both keep the source lens.
+    <code>cameras.json</code> holds <code>K</code>, every view's intrinsics and camera-to-world,
+    <code>pivot_depth_m</code>, and the depth and density scales. <code>--view</code> and <code>--orbit</code> add other
+    views; <code>orbit.sh</code> and <code>extreme.sh</code> use them.
+  </p>
+</section>
+
+<!-- ============================== STAGE 3b ============================== -->
+<section id="stage3b" class="c5">
+  <h2 class="stage-h"><span class="num">3b</span> Outpaint the reference (optional)</h2>
+  <dl class="io">
+    <dt>Script</dt><dd><a href="../../utils/outpaint_reference.py"><code>utils/outpaint_reference.py</code></a></dd>
+    <dt>Model</dt><dd>FLUX.2-klein-base-4B, no LoRA</dd>
+  </dl>
+  <p>
+    The editor knows the scene only through its reference photo, so whatever lies just outside the frame it has to
+    invent when the camera turns or pulls back. This stage puts the 960×540 photo in the middle of a 1280×720 canvas,
+    lets the base model paint the border, pastes the photo's own pixels back, and scales the canvas down to 960×540: the
+    same photo through a wider lens, whose <code>K</code> goes in <code>reference/&lt;name&gt;.json</code>.
+    <code>pipeline.sh</code> runs it by default; commenting out its two lines makes the photo itself the reference.
   </p>
 </section>
 
@@ -602,81 +533,59 @@ Re-shot from …/judge/group.json: orbit_deg 0, elevation_deg 0, distance 1.05, 
 <section id="stage4" class="c3">
   <h2 class="stage-h"><span class="num">4</span> Render → photo (FLUX.2 editor)</h2>
   <dl class="io">
-    <dt>Script</dt><dd><a href="../image_editor/generate.py"><code>image_editor/generate.py</code></a>, using <a href="../image_editor/flux2_pipeline.py"><code>flux2_pipeline.py</code></a></dd>
-    <dt>Reads</dt><dd><code>gaussians/&lt;name&gt;.png</code>, <code>features/cameras.json</code>, <code>features/color/reshot.png</code>, <code>features/ADD/reshot.png</code></dd>
-    <dt>Writes</dt><dd><code>edited/reshot.png</code> (every view except <code>source</code>)</dd>
-    <dt>Model</dt><dd>FLUX.2-klein-base-4B + a LoRA + <code>cam_embed</code> (a Linear 7 → 3072), both loaded from <code>$LORA</code></dd>
+    <dt>Script</dt><dd><a href="../../image_editor/generate.py"><code>image_editor/generate.py</code></a>, using <a href="../../image_editor/flux2_pipeline.py"><code>flux2_pipeline.py</code></a></dd>
+    <dt>Model</dt><dd>FLUX.2-klein-base-4B + a LoRA + <code>cam_embed</code> (a Linear 7 → 3072), from <code>$LORA</code></dd>
   </dl>
-
-  <h3>Per view</h3>
-  <ol>
-    <li><b>Scene scale.</b> The model was trained with camera offsets in scene units, not metres. With <i>d</i> = the pivot
-      (<code>pivot_depth_m</code>), <code>scene_scale = 2·d·sin 5° / 0.13 ≈ 1.34·d</code>. That is the rule from the phone
-      tests, where a 10° orbit about <i>d</i> moves the camera 0.13 units.</li>
-    <li><b>Hole mask from density.</b> <code>m = 1 − G/255</code> from the ADD green channel, dilated 16 px, then bilinearly
-      downsampled to the token grid (one token per 16×16 pixels). The mask is continuous, so sparse regions count as partly
-      untrusted too. Stage 3's <code>mask/</code> PNG is <i>not</i> used here.</li>
-    <li><b>Camera features.</b> Each image token gets a 7-vector (table below), which <code>cam_embed</code> projects and
-      adds to the transformer's <code>x_embedder</code> output through a forward hook. Target rays come from the view's
-      own <code>K′</code> (so the zoom reaches the model), reference rays from the photo's <code>K</code>. The target
-      camera is the origin; the reference is expressed relative to it: <code>R = R<sub>t</sub>ᵀR<sub>r</sub></code>,
-      <code>c = R<sub>t</sub>ᵀ(c<sub>r</sub> − c<sub>t</sub>) / scene_scale</code>.</li>
-    <li><b>Generate.</b> The render and reference are mirror-padded 540 → 544 (a multiple of 16). FLUX.2 runs with the
-      fixed editing prompt (pre-encoded in <code>prompt_embeds.safetensors</code>, so the text encoder is never loaded),
-      CFG 6 against the empty prompt, 50 steps, seed 0, bf16, strength 1.0. The output is cropped back to 960×540.</li>
-  </ol>
-
-  <div class="table-wrap"><table>
-    <tr><th>Token slot</th><th>Image</th><th>7-dim camera feature</th></tr>
-    <tr><td>noisy target</td><td>the latent being denoised</td><td><code>[m, d<sub>t</sub>, 0, 0, 0]</code></td></tr>
-    <tr><td>render</td><td><code>color/reshot.png</code></td><td><code>[m, d<sub>t</sub>, 0, 0, 0]</code></td></tr>
-    <tr><td>reference</td><td><code>&lt;name&gt;.png</code></td><td><code>[0, R·d<sub>r</sub>, c × R·d<sub>r</sub>]</code></td></tr>
-  </table></div>
-  <p class="small muted">
-    <code>m</code> = token hole mask, <code>d</code> = unit ray direction through the token centre (from <code>K′</code> or
-    <code>K</code>), <code>c × d</code> = the ray's moment (Plücker coordinates). The target rays pass through the origin,
-    so their moment is zero.
-  </p>
-
-  <div class="note">
-    <b>The whole image is regenerated, not just the holes.</b> The diffusers inpaint mask is all white
-    and strength is 1.0, so the model produces every token. It finds the untrusted regions from <code>m</code> in the camera
-    features, keeps the trusted content, and repairs smeared geometry around the holes as well as filling them.
-  </div>
-  <p class="small muted">
-    The script prints <code>|c|</code> (camera offset in scene units) and <code>zoom</code> for each view. The model was
-    trained on <code>|c|</code> of roughly 0.07–0.32, views up to about 25° apart, and always the same lens
-    (zoom 1), so zoomed views are extrapolation. Loading takes about 10 s, one view 16–21 s.
-  </p>
+  <ul>
+    <li><b>Inputs.</b> The render, the reference, and ADD's G channel, turned into a soft hole mask
+      (<code>1 − G/255</code>, dilated 16 px). Stage 3's <code>mask/</code> isn't used.</li>
+    <li><b>Camera.</b> Every image token gets a 7-vector: its hole mask and its ray in Plücker coordinates. Target rays
+      come from the view's own <code>K′</code>, so the zoom reaches the model; the reference's pose is expressed relative to
+      the target. Offsets are divided by <code>scene_scale = 1.34·d</code>, the unit the model was trained in.</li>
+    <li><b>The whole image is regenerated</b>, not just the holes (strength 1.0, fixed pre-encoded prompt, CFG 6,
+      50 steps, seed 0). The model keeps trusted content and repairs smeared geometry as well as filling holes.</li>
+    <li><b>Trained range.</b> Camera offsets <code>|c|</code> ≈ 0.07–0.32 (views up to about 25° apart) and always
+      zoom 1. The script prints both for every view, so you can see when a view is outside it.</li>
+  </ul>
 </section>
 
 <!-- ============================== EXAMPLES ============================== -->
 <section id="examples">
   <h2>Examples</h2>
-  <p class="small muted">Each row: the photo the VLM judged, the render through its camera (stage 3), and the result (stage 4).</p>
+  <p class="small muted">Each row: the photo the VLM judged, the render through its camera (stage 3), and the result (stage 4). No stage 3b in these runs.</p>
 
-  <h3><code>selfi.jpg</code>: curls clipped at the top</h3>
+  <h3><code>selfi.jpg</code>: hair clipped at the top</h3>
   <p class="small">
-    Score 7. <code>distance 1.12</code>, <code>zoom 0.95</code>, <code>shift_y 0.04</code>: "Steps back slightly and zooms
-    out a touch to give the head breathing room at the top and a little more of the shoulders." Pivot 0.58 m, focal
-    1201 → 1141 px.
+    Score 8. <code>distance 1.12</code>, <code>zoom 0.95</code>, <code>shift_y 0.04</code>: a step back and a slightly
+    wider lens. Pivot 0.58 m, focal 1201 → 1141 px.
   </p>
   <div class="grid">
     <figure><img src="img/reshot_selfi_source.jpg" alt="Original selfie, curls cut by the top edge"><figcaption><b>original</b></figcaption></figure>
-    <figure><img src="img/reshot_selfi_render.jpg" alt="Render through the new camera, blurry sliver of hole at the top"><figcaption><b>render</b>: new extrinsics + intrinsics</figcaption></figure>
-    <figure><img src="img/reshot_selfi_result.jpg" alt="Result with headroom above the hair, background sharpened"><figcaption><b>result</b>: headroom added; note the background became sharp</figcaption></figure>
+    <figure><img src="img/reshot_selfi_render.jpg" alt="Render through the new camera, blurry sliver of hole at the top"><figcaption><b>render</b></figcaption></figure>
+    <figure><img src="img/reshot_selfi_result.jpg" alt="Result with the hair back in frame, background sharpened"><figcaption><b>result</b>: hair back in frame; the background became sharp</figcaption></figure>
   </div>
 
-  <h3><code>group.jpg</code>: knees and headroom cut off</h3>
+  <h3><code>group.jpg</code>: knees cut, heads close to the top</h3>
   <p class="small">
-    Score 7. <code>distance 1.05</code>, <code>zoom 0.95</code>, <code>shift_y 0.04</code>: the camera moves 7.6 cm back
-    from 1.53 m and the view widens from 62.0° to 64.6°. The written advice said "step back about half a metre"; the
-    move is far smaller (see <a href="#limits">Limits</a>).
+    Score 7. <code>distance 1.05</code>, <code>zoom 0.95</code>, <code>shift_y 0.04</code>: 7.6 cm back from 1.53 m,
+    view 62.0° → 64.6°. The advice said "step back about half a metre".
   </p>
   <div class="grid">
     <figure><img src="img/reshot_group_source.jpg" alt="Original group photo on a bench"><figcaption><b>original</b></figcaption></figure>
-    <figure><img src="img/reshot_group_render.jpg" alt="Render through the new camera"><figcaption><b>render</b>: new extrinsics + intrinsics</figcaption></figure>
-    <figure><img src="img/reshot_group_result.jpg" alt="Result with more bench and legs and more headroom"><figcaption><b>result</b>: more headroom and bench</figcaption></figure>
+    <figure><img src="img/reshot_group_render.jpg" alt="Render through the new camera"><figcaption><b>render</b></figcaption></figure>
+    <figure><img src="img/reshot_group_result.jpg" alt="Result with more headroom, knees still cut"><figcaption><b>result</b>: more headroom; the knees are still cut</figcaption></figure>
+  </div>
+
+  <h3><code>wild.jpg</code>: a failure</h3>
+  <p class="small">
+    Score 8. <code>elevation_deg −5</code>: lower the camera and look up. The image centre falls between the deer, so the
+    pivot is 3.74 m away while the deer stand at about 1.3 m: the camera drops 33 cm, about 14° as seen from the deer,
+    and they rise out of the top of the frame.
+  </p>
+  <div class="grid">
+    <figure><img src="img/reshot_wild_source.jpg" alt="Original: a fawn and an adult deer in a meadow"><figcaption><b>original</b></figcaption></figure>
+    <figure><img src="img/reshot_wild_render.jpg" alt="Render from lower down: the deer have moved up, the adult's head is cut off, holes at the bottom"><figcaption><b>render</b></figcaption></figure>
+    <figure><img src="img/reshot_wild_result.jpg" alt="Result: the adult deer's head is cut off by the top edge"><figcaption><b>result</b>: the adult's head is cut off</figcaption></figure>
   </div>
 </section>
 
@@ -684,13 +593,13 @@ Re-shot from …/judge/group.json: orbit_deg 0, elevation_deg 0, distance 1.05, 
 <section id="orbit" class="c4">
   <h2 class="stage-h"><span class="num">◎</span> Orbit video (<code>orbit.sh</code>)</h2>
   <dl class="io">
-    <dt>Script</dt><dd><a href="../orbit.sh"><code>orbit.sh</code></a>, ending in <a href="../../utils/orbit_video.py"><code>utils/orbit_video.py</code></a></dd>
+    <dt>Script</dt><dd><a href="../../orbit.sh"><code>orbit.sh</code></a>, ending in <a href="../../utils/orbit_video.py"><code>utils/orbit_video.py</code></a></dd>
     <dt>Runs</dt><dd>stage 1, <code>utils/extract_features.py --orbit 10 1 0.3 16</code>, stage 4 on every frame, then the video</dd>
     <dt>Writes</dt><dd><code>experiment/&lt;date_time&gt;_orbit/orbit.mp4</code></dd>
   </dl>
   <p>
-    The orbit used to be part of <code>pipeline.sh</code>; it now has its own script and doesn't involve the VLM.
-    <code>CUDA_VISIBLE_DEVICES=4 bash orbit.sh [image]</code> takes about 6 minutes, most of it the editor (16 frames).
+    No VLM: the camera follows a fixed helix around the pivot, and every frame goes through the editor.
+    <code>CUDA_VISIBLE_DEVICES=4 bash orbit.sh [image]</code> takes about 6 minutes for 16 frames.
   </p>
   <div class="diagram">
     <svg viewBox="0 0 720 250" role="img" aria-label="Side view of the helical orbit: the camera circles the line of sight at an angle seen from the pivot, while moving back away from it">
@@ -719,16 +628,126 @@ Re-shot from …/judge/group.json: orbit_deg 0, elevation_deg 0, distance 1.05, 
     of sight <code>TURNS</code> times (right → down → left → up) at the radius that puts it <code>DEGREES</code> off-axis
     as seen from the pivot, and moves <code>BACK × d</code> away from it. Roll stays at zero.
   </p>
-  <p>
-    Each video frame is a labelled 2×2 grid at 1920×1080, played forward and then back at 8 fps. It stops with an error
-    if any orbit frame has no edited image.
-  </p>
+  <p>Each video frame is a labelled 2×2 grid at 1920×1080, played forward and back at 8 fps:</p>
   <div class="grid two" style="grid-template-columns: repeat(2, 1fr); gap: 4px; background: #000; padding: 4px; border-radius: 10px;">
     <figure style="border:0;border-radius:6px"><img src="img/render.jpg" alt="render tile"><figcaption><b>render</b> orbit_04</figcaption></figure>
     <figure style="border:0;border-radius:6px"><img src="img/density_g.jpg" alt="density tile: the ADD green channel in grey"><figcaption><b>density</b> ADD G in grey, what the model reads</figcaption></figure>
     <figure style="border:0;border-radius:6px"><img src="img/reference.jpg" alt="reference tile"><figcaption><b>reference</b> photo</figcaption></figure>
     <figure style="border:0;border-radius:6px"><img src="img/edited.jpg" alt="edited tile"><figcaption><b>edited</b> (FLUX.2)</figcaption></figure>
   </div>
+</section>
+
+<!-- ============================== EXTREME ============================== -->
+<section id="extreme" class="c4">
+  <h2 class="stage-h"><span class="num">±</span> Extreme camera sweeps (<code>extreme.sh</code>)</h2>
+  <dl class="io">
+    <dt>Script</dt><dd><a href="../../extreme.sh"><code>extreme.sh</code></a>, with <a href="../../utils/extreme_views.py"><code>utils/extreme_views.py</code></a> and <a href="../../utils/extreme_video.py"><code>utils/extreme_video.py</code></a></dd>
+    <dt>Runs</dt><dd>stage 1, <code>utils/extract_features.py</code> twice (the pivot, then the sweeps), stage 4 on every frame, then the video</dd>
+    <dt>Writes</dt><dd><code>experiment/&lt;date_time&gt;_extreme/extreme.mp4</code> and <code>extreme.jpg</code></dd>
+  </dl>
+  <p>
+    A stress test built like <code>orbit.sh</code>, with no VLM. The camera moves in one direction at a time, from the
+    photo's camera out to an extreme well past the ~25° the editor was trained on, to show where the render and the
+    editor break down. <code>CUDA_VISIBLE_DEVICES=4 bash extreme.sh [image]</code> makes 30 frames by default
+    (6 directions × 5 steps). Every frame goes through the editor, so a run takes about twice as long as
+    <code>orbit.sh</code>.
+  </p>
+  <div class="table-wrap"><table>
+    <tr><th>Frames</th><th>The camera</th><th>Default extreme</th></tr>
+    <tr><td><code>zoom_out_01</code> … <code>_05</code></td><td>steps back from the pivot along the line of sight</td><td>3 × <i>d</i> from the pivot</td></tr>
+    <tr><td><code>zoom_in_01</code> … <code>_05</code></td><td>steps toward the pivot</td><td>0.3 × <i>d</i> from the pivot</td></tr>
+    <tr><td><code>right_*</code>, <code>left_*</code></td><td>walks around the pivot to the photographer's right / left, at distance <i>d</i></td><td>orbit ±60°</td></tr>
+    <tr><td><code>up_*</code>, <code>down_*</code></td><td>rises above the pivot and looks down on it / sinks below it and looks up, at distance <i>d</i></td><td>elevation ±45°</td></tr>
+  </table></div>
+  <p>
+    Every frame looks at the pivot (the depth <i>d</i> at the image centre, see <a href="#stage3">stage 3</a>), stays
+    level and keeps the photo's lens: only the extrinsics change. Angles are spaced evenly (right: 12°, 24°, … 60°).
+    Distances are spaced geometrically (zoom_out: 1.25, 1.55, 1.93, 2.41, 3 × <i>d</i>), so the subject shrinks by the
+    same factor at every step.
+  </p>
+  <div class="diagram">
+    <svg viewBox="0 0 720 300" role="img" aria-label="Top view of the sweeps: the camera walks an arc around the pivot for right and left, and moves along the line of sight for zoom out and zoom in, always looking at the pivot">
+      <text class="tm" x="20" y="24">top view · up / down follow the same arc, seen from the side</text>
+      <line class="axis" x1="30" y1="150" x2="700" y2="150"/>
+      <text class="tm" x="596" y="140">line of sight (z)</text>
+      <line class="zline" x1="70" y1="150" x2="475" y2="150"/>
+      <circle class="zdot" cx="70" cy="150" r="4"/>
+      <circle class="zdot" cx="158.8" cy="150" r="4"/>
+      <circle class="zdot" cx="230" cy="150" r="4"/>
+      <circle class="zdot" cx="287.2" cy="150" r="4"/>
+      <circle class="zdot" cx="333.1" cy="150" r="4"/>
+      <circle class="zdot" cx="402.1" cy="150" r="4"/>
+      <circle class="zdot" cx="427.3" cy="150" r="4"/>
+      <circle class="zdot" cx="447.1" cy="150" r="4"/>
+      <circle class="zdot" cx="462.7" cy="150" r="4"/>
+      <circle class="zdot" cx="475" cy="150" r="4"/>
+      <path class="helix" d="M445,20.1 A150,150 0 0 0 445,279.9"/>
+      <circle class="dot" cx="373.3" cy="118.8" r="4"/>
+      <circle class="dot" cx="383" cy="89" r="4"/>
+      <circle class="dot" cx="398.6" cy="61.8" r="4"/>
+      <circle class="dot" cx="419.6" cy="38.5" r="4"/>
+      <circle class="dot" cx="445" cy="20.1" r="5"/>
+      <circle class="dot" cx="373.3" cy="181.2" r="4"/>
+      <circle class="dot" cx="383" cy="211" r="4"/>
+      <circle class="dot" cx="398.6" cy="238.2" r="4"/>
+      <circle class="dot" cx="419.6" cy="261.5" r="4"/>
+      <circle class="dot" cx="445" cy="279.9" r="5"/>
+      <rect class="cam" x="362" y="143" width="16" height="14" rx="2"/>
+      <circle class="pivot" cx="520" cy="150" r="7"/>
+      <line class="ln" x1="451" y1="270" x2="514" y2="160" marker-end="url(#arr)"/>
+      <text class="t" x="458" y="25">left_05: orbit −60°</text>
+      <text class="t" x="458" y="290">right_05: orbit +60°</text>
+      <text class="tm" x="490" y="236">every frame looks at the pivot</text>
+      <text class="t" x="272" y="178">photo camera</text>
+      <text class="t" x="36" y="176">zoom_out_05: 3 <tspan font-style="italic">d</tspan></text>
+      <text class="t" x="392" y="136">zoom_in_05: 0.3 <tspan font-style="italic">d</tspan></text>
+      <text class="t" x="534" y="172">pivot</text>
+      <text class="tm" x="534" y="188">centre depth <tspan font-style="italic">d</tspan></text>
+    </svg>
+  </div>
+  <p class="small muted">
+    The photo camera starts <i>d</i> from the pivot. Dots mark the five steps of each sweep: the orbit arc (right is down
+    in this top view) and the zoom line along the line of sight.
+  </p>
+
+  <h3>How the cameras are made</h3>
+  <p>
+    The cameras sit around the pivot, which <code>utils/extract_features.py</code> measures, so <code>extreme.sh</code>
+    runs it twice: once with no views, to write <code>pivot_depth_m</code>, then with one <code>--view</code> per frame,
+    which <code>utils/extreme_views.py</code> writes to <code>extreme_views.txt</code>. Each video frame is the same 2×2
+    grid as <code>orbit.mp4</code>, labelled with the camera's orbit, elevation and distance; each direction plays from
+    the photo's camera out to its extreme and back, at 4 fps. <code>extreme.jpg</code> is a contact sheet: a render row
+    and an edited row per direction.
+  </p>
+
+  <h3>What the renders look like</h3>
+  <figure>
+    <img class="free" src="img/extreme_renders.jpg" alt="Stage 3 renders of wild.jpg for all six sweeps, five steps each: zoom out leaves a shrinking island of the photo in black, zoom in passes the deer into blurred grass, orbiting and rising lose the deer and open black holes, sinking goes under the ground">
+    <figcaption><b>renders</b> of <code>wild.jpg</code>, steps 1–5 of each direction: what the editor receives, holes black. The editor's output is not shown here.</figcaption>
+  </figure>
+  <div class="table-wrap"><table>
+    <tr><th>Holes (% of frame)</th><th>step 1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+    <tr><td><code>zoom_out</code></td><td class="num">13.5</td><td class="num">32.4</td><td class="num">47.2</td><td class="num">57.1</td><td class="num">63.6</td></tr>
+    <tr><td><code>zoom_in</code></td><td class="num">0.0</td><td class="num">3.5</td><td class="num">1.4</td><td class="num">0.0</td><td class="num">0.0</td></tr>
+    <tr><td><code>right</code></td><td class="num">3.0</td><td class="num">9.9</td><td class="num">21.8</td><td class="num">32.9</td><td class="num">47.1</td></tr>
+    <tr><td><code>left</code></td><td class="num">1.9</td><td class="num">9.7</td><td class="num">20.9</td><td class="num">33.4</td><td class="num">47.5</td></tr>
+    <tr><td><code>up</code></td><td class="num">4.0</td><td class="num">8.3</td><td class="num">15.8</td><td class="num">24.2</td><td class="num">41.6</td></tr>
+    <tr><td><code>down</code></td><td class="num">26.7</td><td class="num">48.3</td><td class="num">16.6</td><td class="num">8.5</td><td class="num">20.2</td></tr>
+  </table></div>
+  <p class="small muted">The share of the frame under the hole mask (alpha &lt; 0.5, dilated by 4 px), as stage 3's log prints it.</p>
+  <ul>
+    <li><b>Orbit.</b> The holes grow by about 10% of the frame every 12°, to 47% at ±60°. The deer leave the frame by
+      ±36°, because the camera circles the pivot at 3.74 m on the grass behind them, not the deer
+      (see <a href="#limits">Limits</a>).</li>
+    <li><b>Zoom out.</b> The photo becomes a shrinking island in black: at 3 × <i>d</i> the editor has to invent 64% of
+      the frame.</li>
+    <li><b>Zoom in.</b> There are almost no holes, but the camera passes the deer by 0.62 × <i>d</i> and ends up in
+      blurred grass: splats seen from far closer than the photo was taken.</li>
+    <li><b>Up.</b> The deer drop out of the bottom of the frame by +18°. From above, the ground shows stretched splats
+      and a black streak where the photo saw nothing.</li>
+    <li><b>Down.</b> Near −18° the camera reaches the ground, and beyond that it sees the scene from underneath. That's why
+      its holes don't grow steadily.</li>
+  </ul>
 </section>
 
 <!-- ============================== KNOBS ============================== -->
@@ -738,33 +757,30 @@ Re-shot from …/judge/group.json: orbit_deg 0, elevation_deg 0, distance 1.05, 
     <tr><th>Where</th><th>Knob</th><th>Default</th><th>Effect</th></tr>
     <tr><td><code>pipeline.sh</code></td><td><code>IMAGE</code> (1st argument)</td><td><code>sample_image/wild.jpg</code></td><td>Input photo. Its file name without the extension names the <code>.ply</code>, the crop and the judge JSON.</td></tr>
     <tr><td><code>pipeline.sh</code></td><td><code>LORA</code></td><td><code>…/lora_dl3dv_density_half_b_cam_l1loss_1000/final</code></td><td>Folder with <code>pytorch_lora_weights.safetensors</code> and <code>cam_embed.safetensors</code>.</td></tr>
+    <tr><td><code>pipeline.sh</code></td><td>stage 3b</td><td>on</td><td>Comment out its two lines to give the editor the photo itself as its reference, about a minute faster.</td></tr>
     <tr><td><code>pipeline.sh</code></td><td><code>HF_HOME</code></td><td><code>/shared/huggingface</code></td><td>Hugging Face cache with FLUX.2-klein and Qwen3.8-27B.</td></tr>
     <tr><td><code>judge/judge.py</code></td><td><code>--effort</code></td><td><code>medium</code></td><td><code>low</code> | <code>medium</code> | <code>xhigh</code> | <code>off</code>: how long the VLM thinks.</td></tr>
-    <tr><td><code>judge/judge.py</code></td><td><code>--model</code>, <code>--max-tokens</code>, <code>--eager</code></td><td>Qwen3.8-27B, 16384, off</td><td>Model, thinking + answer budget, and vLLM eager mode (slower overall here).</td></tr>
     <tr><td><code>judge/knowledge/</code></td><td><code>*.md</code>, <code>*.txt</code></td><td>empty</td><td>Extra photography guidelines appended to the prompt.</td></tr>
     <tr><td><code>judge/camera.py</code></td><td><code>CAMERA_MOVE</code></td><td>see <a href="#stage3">stage 3</a></td><td>Each field's range: in the prompt and the clamp. Wider ranges leave the editor's training range.</td></tr>
     <tr><td>environment</td><td><code>FRAMEFIXER_KNN_WORKERS</code></td><td><code>16</code></td><td>Threads for the density k-d tree query. Kept low because <code>workers=-1</code> stalls on large hosts.</td></tr>
     <tr><td><code>orbit.sh</code></td><td><code>ORBIT</code></td><td><code>10 1 0.3 16</code></td><td><code>DEGREES TURNS BACK FRAMES</code>. Every frame goes through the editor, so <code>FRAMES</code> sets the run time.</td></tr>
+    <tr><td><code>extreme.sh</code></td><td><code>SWEEPS</code></td><td>all 6 directions, <code>--steps 5 --orbit 60 --elevation 45 --far 3 --near 0.3</code></td><td>Arguments of <code>utils/extreme_views.py</code>: which directions, frames per direction, the extreme angles in degrees, and the extreme distances as × <i>d</i>. Every frame goes through the editor, so directions × steps sets the run time.</td></tr>
   </table></div>
 </section>
 
-<!-- ============================== CONVENTIONS ============================== -->
-<section id="conventions">
+<!-- ============================== GOTCHAS ============================== -->
+<section id="gotchas">
   <h2>Conventions and gotchas</h2>
   <ul>
-    <li><b>Axes.</b> OpenCV camera-to-world (x right, y down, z forward), in metres, in the source camera's frame. nerfstudio
-      <code>transforms.json</code> poses (OpenGL) are converted with <code>GL_TO_CV</code> in <code>render/render.py</code>.</li>
-    <li><b>Intrinsics.</b> Pixels of the 960×540 image, principal point at the centre. A view without an entry in
-      <code>cameras.json</code>'s <code>intrinsics</code> (runs from before the change) uses the photo's <code>K</code>.</li>
-    <li><b>Colour space.</b> SHARP and <code>load_ply</code> give linearRGB, and the renderer is built for linearRGB and outputs sRGB.
-      Building it for sRGB gamma-shifts every image. Recoloured clouds (density) go in as linearRGB so the rendered value is exact.</li>
-    <li><b>What counts as a hole.</b> Alpha &lt; 0.5 everywhere in stage 3 (depth mask, hole mask, ADD R). The editor uses its own
-      soft mask from density instead.</li>
-    <li><b>Size.</b> The editor was trained at 960×540 only and warns about any other size. All three inputs must match.</li>
-    <li><b>Encodings.</b> The maps use the same encodings as FrameFixer 1.2's training set, which is why the ADD layout and
-      thresholds are what they are.</li>
-    <li><b>Old judge files.</b> JSON from before the change used <code>zoom</code> for walking closer and has no
-      <code>distance</code>; <code>--feedback</code> rejects it.</li>
+    <li><b>Axes.</b> OpenCV camera-to-world (x right, y down, z forward), in metres, in the photo's camera frame.</li>
+    <li><b>Intrinsics.</b> Pixels of the 960×540 image, principal point at the centre. A view with no entry in
+      <code>cameras.json</code>'s <code>intrinsics</code> uses the photo's <code>K</code>.</li>
+    <li><b>Colour space.</b> SHARP gives linearRGB and the renderer is built for it; building it for sRGB gamma-shifts
+      every image.</li>
+    <li><b>Holes.</b> Alpha &lt; 0.5 everywhere in stage 3. The editor uses its own soft mask from density instead.</li>
+    <li><b>Size.</b> The editor was trained at 960×540 only; render and reference must both be that size.</li>
+    <li><b>vLLM.</b> <code>judge.py</code>'s schema has no number bounds, because xgrammar 0.2.0 builds a broken grammar
+      for them (it rejects <code>0</code>); stage 3 clamps instead. It also sets <code>VLLM_USE_DEEP_GEMM=0</code>.</li>
   </ul>
 </section>
 
@@ -772,29 +788,22 @@ Re-shot from …/judge/group.json: orbit_deg 0, elevation_deg 0, distance 1.05, 
 <section id="limits">
   <h2>Limits</h2>
   <ul>
-    <li><b>The moves are conservative.</b> The VLM never sees the subject distance, so "step back half a metre" can come out
-      as <code>distance 1.05</code> (7.6 cm at 1.53 m). Passing <code>pivot_depth_m</code> into the prompt would let it
-      think in metres; that needs the pivot measured before stage 2.</li>
-    <li><b>The pivot is the image centre.</b> When the subject sits off to one side, the orbit and distance work around
-      whatever is in the middle, and only the shift can compensate. In <code>wild.jpg</code> the centre falls between the
-      two deer, so the pivot lands at 3.74 m while the deer stand at about 1.3 m. <code>elevation_deg −5</code> then drops
-      the camera 33 cm, about 14° as seen from the deer: they shift up by a quarter of the frame and the adult's head is
-      cut off (run <code>experiment/2026-12-02_19-55-24</code>). Anchoring the pivot on the subject the VLM names would
-      fix this.</li>
-    <li><b>Zoom is new to the editor.</b> It was trained with the photo's lens on every view. Zooming out also asks it to
-      invent the new edges.</li>
-    <li><b>The editor regenerates everything.</b> In <code>selfi.jpg</code> it turned the blurred background into a
-      sharp park: depth of field from the original isn't kept.</li>
-    <li><b>Only camera advice is used</b>, and nothing checks the result: the re-shot isn't judged again, so nothing
-      confirms it beats the original.</li>
+    <li><b>The pivot is the image centre, not the subject.</b> When the centre falls on the background, every move
+      happens around the wrong point (<a href="#examples"><code>wild.jpg</code></a>). Anchoring it on the subject the VLM
+      names would fix this.</li>
+    <li><b>The moves are smaller than the advice.</b> The VLM never sees the subject distance, so "step back half a metre"
+      came out as 7.6 cm. Passing <code>pivot_depth_m</code> into the prompt would let it think in metres.</li>
+    <li><b>Zoom is new to the editor.</b> It was trained with the photo's lens on every view.</li>
+    <li><b>The editor regenerates everything.</b> Depth of field and some identity are lost, and orbit backgrounds change
+      from frame to frame.</li>
+    <li><b>Nothing checks the result.</b> The re-shot isn't judged again, so nothing confirms it beats the original.</li>
   </ul>
 </section>
 
 <footer>
-  Re-shot examples are from runs <code>experiment/2026-12-02_19-24-24</code> (<code>selfi.jpg</code>) and
-  <code>experiment/2026-12-02_19-35-50</code> (<code>group.jpg</code>); the timing table from <code>experiment/2026-12-02_20-03-51</code> (<code>selfi.jpg</code>); the stage 1
-  and feature-map images from <code>experiment/2026-12-01_16-22-17</code> (<code>wild.jpg</code>, view
-  <code>orbit_04</code>). All downscaled to 480×270.
+  Examples from runs <code>experiment/2026-12-02_19-24-24</code> (selfi), <code>_19-35-50</code> (group) and
+  <code>_19-55-24</code> (wild); timing from <code>_20-03-51</code>; orbit tiles from <code>2026-12-01_16-22-17</code>;
+  extreme-sweep renders from the <code>.ply</code> of <code>2026-12-02_18-43-12_orbit</code>.
 </footer>
 
 </main>
